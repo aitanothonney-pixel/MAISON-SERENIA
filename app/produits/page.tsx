@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Price } from '@/lib/currency';
 import Image from 'next/image';
 import { products, collapseVariantDuplicates, nice99 } from '@/lib/products';
+import { imageCarte } from '@/lib/vignettes';
 
 export const metadata = {
   alternates: { canonical: 'https://maison-serenia.com/produits' },
@@ -58,7 +59,7 @@ export default function ProduitsPage() {
               <Link key={product.id} href={`/products/${product.id}`} className="group block border border-neutral-100 hover:border-neutral-300 hover:shadow-[0_14px_40px_rgba(0,0,0,0.09)] transition-all duration-500">
                 <div className={`relative aspect-[4/3] overflow-hidden bg-neutral-50 ${contain ? 'p-4' : ''}`}>
                   <Image
-                    src={product.images[0]}
+                    src={imageCarte(product)}
                     alt={product.name}
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"

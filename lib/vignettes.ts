@@ -166,3 +166,15 @@ export const VIGNETTES: Record<number, (string | null)[]> = {
 
 // Fiches dont la galerie n'affiche que les photos studio (vignettes), filtrées par coloris
 export const GALERIE_STUDIO_SEULE: ReadonlySet<number> = new Set([130]);
+
+// Image « fiche seule » : affichée sur la fiche produit, jamais sur les cartes de liste
+export const IMAGE_FICHE_SEULE: Record<number, string> = {
+  130: '/catalog/cartes/lustre-verre-garde.webp',
+};
+
+// Image de la carte : première vignette hors « fiche seule », sinon la première photo du produit
+export function imageCarte(produit: { id: number; images: string[] }): string {
+  const exclue = IMAGE_FICHE_SEULE[produit.id];
+  const vignette = VIGNETTES[produit.id]?.find((x): x is string => x !== null && x !== exclue);
+  return vignette ?? produit.images[0];
+}
