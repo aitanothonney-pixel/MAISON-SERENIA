@@ -849,6 +849,7 @@ const exactPriceProducts: Product[] = [
     price: 149,
     description: 'Lustre suspendu en verre au style rétro nordique, pour salon, salle à manger, chambre ou cuisine. Abat-jour en verre bi-ton et éclairage LED chaleureux (E27). Un luminaire déco élégant qui apporte du caractère à votre intérieur. De nombreux coloris au choix.',
     images: [
+      '/catalog/lustre-verre-garde.webp',
       '/catalog/Ft05pt8.png',
       '/catalog/jkcQfx2d.png',
       '/catalog/xtdHGgwZ.png',
@@ -899,7 +900,7 @@ const exactPriceProducts: Product[] = [
     material: 'Verre & métal · douille E27 (LED)',
     details: ['Style rétro nordique', 'Abat-jour en verre bi-ton', 'Éclairage chaleureux E27 (LED)', 'Nombreux coloris au choix'],
     sizeLabel: 'Coloris',
-    imageColor: ['', '', '', '', 'Beige + Blanc', 'Beige + Blanc', 'Beige + Blanc', 'Rose + Blanc', 'Rose + Blanc', 'Rose + Blanc', 'Bordeaux + Blanc', 'Bordeaux + Blanc', 'Bordeaux + Blanc', 'Vert foncé + Blanc', 'Vert foncé + Blanc', 'Vert foncé + Blanc', 'Beige + Vert thé', 'Beige + Vert thé', 'Beige + Vert thé', 'Rose + Vert thé', 'Rose + Vert thé', 'Rose + Vert thé', 'Bordeaux + Vert thé', 'Bordeaux + Vert thé', 'Bordeaux + Vert thé', 'Jaune + Orange', 'Jaune + Orange', 'Jaune + Orange', 'Bordeaux + Orange', 'Bordeaux + Orange', 'Bordeaux + Orange', 'Vert foncé + Orange', 'Vert foncé + Orange', 'Vert foncé + Orange', 'Vert foncé + Vert thé', 'Vert foncé + Vert thé', 'Vert foncé + Vert thé', 'Beige + Vert', 'Beige + Vert', 'Beige + Vert', 'Vert foncé + Vert', 'Vert foncé + Vert', 'Jaune + Vert', 'Jaune + Vert', 'Jaune + Vert'],
+    imageColor: ['', '', '', '', '', 'Beige + Blanc', 'Beige + Blanc', 'Beige + Blanc', 'Rose + Blanc', 'Rose + Blanc', 'Rose + Blanc', 'Bordeaux + Blanc', 'Bordeaux + Blanc', 'Bordeaux + Blanc', 'Vert foncé + Blanc', 'Vert foncé + Blanc', 'Vert foncé + Blanc', 'Beige + Vert thé', 'Beige + Vert thé', 'Beige + Vert thé', 'Rose + Vert thé', 'Rose + Vert thé', 'Rose + Vert thé', 'Bordeaux + Vert thé', 'Bordeaux + Vert thé', 'Bordeaux + Vert thé', 'Jaune + Orange', 'Jaune + Orange', 'Jaune + Orange', 'Bordeaux + Orange', 'Bordeaux + Orange', 'Bordeaux + Orange', 'Vert foncé + Orange', 'Vert foncé + Orange', 'Vert foncé + Orange', 'Vert foncé + Vert thé', 'Vert foncé + Vert thé', 'Vert foncé + Vert thé', 'Beige + Vert', 'Beige + Vert', 'Beige + Vert', 'Vert foncé + Vert', 'Vert foncé + Vert', 'Jaune + Vert', 'Jaune + Vert', 'Jaune + Vert'],
     sizes: [
       { label: 'Beige + Blanc', price: 149, image: '/catalog/lustre-verre-beige-blanc-1.webp' },
       { label: 'Rose + Blanc', price: 149, image: '/catalog/lustre-verre-rose-blanc-1.webp' },
