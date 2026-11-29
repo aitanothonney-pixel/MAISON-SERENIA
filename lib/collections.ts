@@ -68,6 +68,8 @@ export function getCollectionProducts(slug: string): Product[] {
       const ra = rank(a.name);
       const rb = rank(b.name);
       if (ra !== rb) return ra - rb;
+      // Parmi les luminaires, le lustre en verre passe en premier
+      if (a.id === 130 || b.id === 130) return a.id === 130 ? -1 : 1;
       return a.id - b.id;
     });
   }

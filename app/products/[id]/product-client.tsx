@@ -15,7 +15,7 @@ import { trackViewItem, trackBeginCheckout } from '@/lib/analytics';
 import { Logo } from '@/components/ui/logo';
 import { CartDrawer } from '@/components/ui/cart-drawer';
 import { formatPrice, useCurrency } from '@/lib/currency';
-import { VIGNETTES } from '@/lib/vignettes';
+import { VIGNETTES, GALERIE_STUDIO_SEULE } from '@/lib/vignettes';
 import { isSoldOut } from '@/lib/soldout';
 import { WELCOME_CODE } from '@/components/ui/welcome-popup';
 
@@ -826,6 +826,15 @@ function CartToast({ show, productName }: { show: boolean; productName: string }
 
 // ─── Product Client ───────────────────────────────────────────────────────────
 
+// Photos affichées dans la galerie. Fiches « studio seule » : seules les photos studio, celles du coloris choisi
+// et les images sans coloris (comme l'image de garde). Les autres fiches gardent toutes leurs photos.
+function indicesGalerie(produit: (typeof products)[number], coloris: string | undefined): number[] {
+  const studio = GALERIE_STUDIO_SEULE.has(produit.id) ? VIGNETTES[produit.id] : undefined;
+  return produit.images
+    .map((_, i) => i)
+    .filter((i) => !studio || (studio[i] != null && (!produit.imageColor?.[i] || produit.imageColor[i] === coloris)));
+}
+
 export default function ProductClient({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const product = products.find((p) => p.id === Number(id));
@@ -913,10 +922,13 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
   }, [product]);
 
   const stepImage = useCallback((delta: number) => {
-    if (!product || product.images.length < 2) return;
-    const n = product.images.length;
-    goToImage((selectedImage + delta + n) % n);
-  }, [product, selectedImage, goToImage]);
+    if (!product) return;
+    const liste = indicesGalerie(product, selectedSize);
+    if (liste.length < 2) return;
+    const n = liste.length;
+    const p = Math.max(0, liste.indexOf(selectedImage));
+    goToImage(liste[(p + delta + n) % n]);
+  }, [product, selectedImage, selectedSize, goToImage]);
 
   const openLightbox = (opener: HTMLElement) => {
     lightboxOpenerRef.current = opener;
@@ -1174,6 +1186,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
   // Galerie : les canapés à vignettes remplissent un cadre 4:3, comme les cartes ; les autres fiches gardent leur réglage
   const vignettesProduit = VIGNETTES[product.id];
   const imageAffichee = (i: number): string => vignettesProduit?.[i] ?? product.images[i];
+  const galerie = indicesGalerie(product, selectedSize);
   const enContain = !vignettesProduit && (product.name.includes('Bubble') || product.category === 'Décorations' || product.imageFit === 'contain');
   const classeImage = enContain ? 'object-contain p-2' : 'object-cover p-2';
 
@@ -1289,9 +1302,9 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                   <Maximize2 className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               </div>
-              {product.images.length > 1 && (
-                <div className={`grid gap-2.5 ${product.images.length > 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                  {product.images.map((_, i) => i === selectedImage ? null : (
+              {galerie.length > 1 && (
+                <div className={`grid gap-2.5 ${galerie.length > 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                  {galerie.map((i) => i === selectedImage ? null : (
                     <button
                       key={i}
                       type="button"
@@ -1338,7 +1351,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                     >
                       <Image
                         src={product.images[selectedImage]}
-                        alt={`${product.name}, photo ${selectedImage + 1} sur ${product.images.length}`}
+                        alt={`${product.name}, photo ${galerie.indexOf(selectedImage) + 1} sur ${galerie.length}`}
                         fill
                         sizes="92vw"
                         className="object-contain"
@@ -1363,7 +1376,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                       {zoomed ? 'Réduire' : 'Zoomer'}
                     </button>
 
-                    {product.images.length > 1 && (
+                    {galerie.length > 1 && (
                       <>
                         <button
                           type="button"
@@ -1382,7 +1395,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                           <ChevronRight className="w-6 h-6" strokeWidth={1.2} />
                         </button>
                         <div className="fixed bottom-6 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2">
-                          {product.images.map((_, i) => (
+                          {galerie.map((i) => (
                             <button
                               key={i}
                               type="button"
