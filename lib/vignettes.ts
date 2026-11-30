@@ -158,6 +158,7 @@ export const VIGNETTES: Record<number, (string | null)[]> = {
     null,
     '/catalog/cartes/lustre-verre-vert-fonce-vert-1.webp',
     null,
+    null,
     '/catalog/cartes/lustre-verre-jaune-vert-1.webp',
     null,
     null,
