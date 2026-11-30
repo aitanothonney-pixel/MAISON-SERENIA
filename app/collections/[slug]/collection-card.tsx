@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { nice99, type Product } from '@/lib/products';
 import { formatPrice, useCurrency } from '@/lib/currency';
-import { VIGNETTES, IMAGE_FICHE_SEULE } from '@/lib/vignettes';
+import { VIGNETTES } from '@/lib/vignettes';
 import { isSoldOut } from '@/lib/soldout';
 
 // position : 'lcp' = première carte (préchargée), 'eager' = cartes visibles dès l'ouverture, undefined = lazy
@@ -17,8 +17,7 @@ export function CollectionCard({ product, position }: { product: Product; positi
   const soldOut = isSoldOut(product.id);
   const promoPrice = isBubble ? nice99(Math.round(product.price * 0.7)) : product.price;
   // Canapés : vignettes 4:3 déjà recadrées sur le canapé, elles remplissent le cadre sans fond ajouté
-  const exclue = IMAGE_FICHE_SEULE[product.id];
-  const vignettes = VIGNETTES[product.id]?.filter((v): v is string => v !== null && v !== exclue);
+  const vignettes = VIGNETTES[product.id]?.filter((v): v is string => v !== null);
   const images = vignettes ?? product.images;
   const contain = !vignettes && (isBubble || product.imageFit === 'contain' || product.category === 'Décorations' || product.category === 'Été');
 
