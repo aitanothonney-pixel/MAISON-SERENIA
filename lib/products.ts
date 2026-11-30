@@ -5,6 +5,8 @@ export interface ProductSize {
   image?: string;
   // Optionnel : descriptif PDF propre à cette option (public/docs/MAISON SERENIA DESCRIPTIF - <fiche>.pdf)
   fiche?: string;
+  // Optionnel : deux couleurs du cercle de sélection (abat-jour, bouchon), comme « Beige + Blanc »
+  swatch?: [string, string];
 }
 
 export interface Product {
@@ -814,30 +816,30 @@ const exactPriceProducts: Product[] = [
     details: ['Style vintage vitrail', 'Abat-jour en verre coloré', 'Douille E27 (ampoule au choix)', 'Nombreux coloris au choix'],
     sizeLabel: 'Coloris',
     sizes: [
-      { label: 'Brown 1', price: 119, image: '/catalog/7JDZR9dz.png' },
-      { label: 'Matte Orange 1', price: 119, image: '/catalog/84N6251m.png' },
-      { label: 'Matte Orange 2', price: 119, image: '/catalog/8n7qyXCP.png' },
-      { label: 'Matte Orange 3', price: 119, image: '/catalog/PvnC9CqY.png' },
-      { label: 'Matte Orange 4', price: 119, image: '/catalog/RG42tLmF.png' },
-      { label: 'Matte Orange 5', price: 119, image: '/catalog/FCsr8Bp.png' },
-      { label: 'Pink 1', price: 119, image: '/catalog/9k2m4kBD.png' },
-      { label: 'Pink 2', price: 119, image: '/catalog/gb62RTRV.png' },
-      { label: 'Pink 3', price: 119, image: '/catalog/whgZgHhL.png' },
-      { label: 'Pink 4', price: 119, image: '/catalog/20FFhSXd.png' },
-      { label: 'Pink 5', price: 119, image: '/catalog/BSY0mys.png' },
-      { label: 'White 1', price: 119, image: '/catalog/QvQxvS1T.png' },
-      { label: 'White 2', price: 119, image: '/catalog/L2FqqK4.png' },
-      { label: 'White 3', price: 119, image: '/catalog/CpGWYSbN.png' },
-      { label: 'White 4', price: 119, image: '/catalog/GQQ47XwP.png' },
-      { label: 'White 5', price: 119, image: '/catalog/7TCgKrr.png' },
-      { label: 'Brown 2', price: 119, image: '/catalog/7x3KTJXN.png' },
-      { label: 'Brown 3', price: 119, image: '/catalog/fYTnQ5pY.png' },
-      { label: 'Brown 4', price: 119, image: '/catalog/cSCvvyF0.png' },
-      { label: 'Brown 5', price: 119, image: '/catalog/ccgLGc6z.png' },
-      { label: 'Matte Green 1', price: 119, image: '/catalog/hRZZGh9w.png' },
-      { label: 'Matte Green 2', price: 119, image: '/catalog/FMyXfBw.png' },
-      { label: 'Green 1', price: 119, image: '/catalog/GQ5qwDyX.png' },
-      { label: 'Green 2', price: 119, image: '/catalog/MxfQLSmK.png' },
+      { label: 'Brown 1', price: 119, image: '/catalog/7JDZR9dz.png', swatch: ['#564c26', '#6b1f2a'] },
+      { label: 'Matte Orange 1', price: 119, image: '/catalog/84N6251m.png', swatch: ['#f0a23c', '#6b1f2a'] },
+      { label: 'Matte Orange 2', price: 119, image: '/catalog/8n7qyXCP.png', swatch: ['#f0a23c', '#e07a5f'] },
+      { label: 'Matte Orange 3', price: 119, image: '/catalog/PvnC9CqY.png', swatch: ['#f0a23c', '#3a5a40'] },
+      { label: 'Matte Orange 4', price: 119, image: '/catalog/RG42tLmF.png', swatch: ['#f0a23c', '#ece4cf'] },
+      { label: 'Matte Orange 5', price: 119, image: '/catalog/FCsr8Bp.png', swatch: ['#f0a23c', '#e6c24a'] },
+      { label: 'Pink 1', price: 119, image: '/catalog/9k2m4kBD.png', swatch: ['#d39a98', '#6b1f2a'] },
+      { label: 'Pink 2', price: 119, image: '/catalog/gb62RTRV.png', swatch: ['#d39a98', '#e07a5f'] },
+      { label: 'Pink 3', price: 119, image: '/catalog/whgZgHhL.png', swatch: ['#d39a98', '#3a5a40'] },
+      { label: 'Pink 4', price: 119, image: '/catalog/20FFhSXd.png', swatch: ['#d39a98', '#ece4cf'] },
+      { label: 'Pink 5', price: 119, image: '/catalog/BSY0mys.png', swatch: ['#d39a98', '#e6c24a'] },
+      { label: 'White 1', price: 119, image: '/catalog/QvQxvS1T.png', swatch: ['#F6F2EB', '#6b1f2a'] },
+      { label: 'White 2', price: 119, image: '/catalog/L2FqqK4.png', swatch: ['#F6F2EB', '#e07a5f'] },
+      { label: 'White 3', price: 119, image: '/catalog/CpGWYSbN.png', swatch: ['#F6F2EB', '#3a5a40'] },
+      { label: 'White 4', price: 119, image: '/catalog/GQQ47XwP.png', swatch: ['#F6F2EB', '#ece4cf'] },
+      { label: 'White 5', price: 119, image: '/catalog/7TCgKrr.png', swatch: ['#F6F2EB', '#e6c24a'] },
+      { label: 'Brown 2', price: 119, image: '/catalog/7x3KTJXN.png', swatch: ['#564c26', '#e07a5f'] },
+      { label: 'Brown 3', price: 119, image: '/catalog/fYTnQ5pY.png', swatch: ['#564c26', '#3a5a40'] },
+      { label: 'Brown 4', price: 119, image: '/catalog/cSCvvyF0.png', swatch: ['#564c26', '#ece4cf'] },
+      { label: 'Brown 5', price: 119, image: '/catalog/ccgLGc6z.png', swatch: ['#564c26', '#e6c24a'] },
+      { label: 'Matte Green 1', price: 119, image: '/catalog/hRZZGh9w.png', swatch: ['#a1c958', '#6b1f2a'] },
+      { label: 'Matte Green 2', price: 119, image: '/catalog/FMyXfBw.png', swatch: ['#a1c958', '#e6c24a'] },
+      { label: 'Green 1', price: 119, image: '/catalog/GQ5qwDyX.png', swatch: ['#468c2f', '#6b1f2a'] },
+      { label: 'Green 2', price: 119, image: '/catalog/MxfQLSmK.png', swatch: ['#468c2f', '#e6c24a'] },
     ],
   },
   // ── Décorations : Lustre en verre rétro nordique (nombreux coloris) ──────────

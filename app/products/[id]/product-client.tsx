@@ -1507,7 +1507,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                         }`}
                       >
                         {(() => {
-                          const sw = swatchColors(s.label);
+                          const sw = s.swatch ?? swatchColors(s.label);
                           if (!sw) return null;
                           return (
                             <span
