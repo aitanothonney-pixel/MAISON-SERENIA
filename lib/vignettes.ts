@@ -164,5 +164,10 @@ export const VIGNETTES: Record<number, (string | null)[]> = {
   ],
 };
 
-// Fiches dont la galerie n'affiche que les photos studio (vignettes), filtrées par coloris
-export const GALERIE_STUDIO_SEULE: ReadonlySet<number> = new Set([130]);
+// Fiches dont la galerie s'affiche par coloris : image de garde au départ, puis seulement les photos du coloris choisi
+export const GALERIE_PAR_COULEUR: ReadonlySet<number> = new Set([130]);
+
+// Image de garde (photo de tous les coloris) : reste sur les cartes et s'affiche sur la fiche avant tout choix de coloris
+export const IMAGE_GARDE: Record<number, string> = {
+  130: '/catalog/lustre-verre-garde.webp',
+};

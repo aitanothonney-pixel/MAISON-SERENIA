@@ -15,7 +15,7 @@ import { trackViewItem, trackBeginCheckout } from '@/lib/analytics';
 import { Logo } from '@/components/ui/logo';
 import { CartDrawer } from '@/components/ui/cart-drawer';
 import { formatPrice, useCurrency } from '@/lib/currency';
-import { VIGNETTES, GALERIE_STUDIO_SEULE } from '@/lib/vignettes';
+import { VIGNETTES, GALERIE_PAR_COULEUR, IMAGE_GARDE } from '@/lib/vignettes';
 import { isSoldOut } from '@/lib/soldout';
 import { WELCOME_CODE } from '@/components/ui/welcome-popup';
 
@@ -826,13 +826,14 @@ function CartToast({ show, productName }: { show: boolean; productName: string }
 
 // ─── Product Client ───────────────────────────────────────────────────────────
 
-// Photos affichées dans la galerie. Fiches « studio seule » : seules les photos studio, celles du coloris choisi
-// et les images sans coloris (comme l'image de garde). Les autres fiches gardent toutes leurs photos.
-function indicesGalerie(produit: (typeof products)[number], coloris: string | undefined): number[] {
-  const studio = GALERIE_STUDIO_SEULE.has(produit.id) ? VIGNETTES[produit.id] : undefined;
+// Photos affichées dans la galerie. Fiches « par coloris » (lustre) : l'image de garde tant qu'aucun coloris
+// n'est choisi, puis uniquement les photos de ce coloris. Les autres fiches gardent toutes leurs photos.
+function indicesGalerie(produit: (typeof products)[number], coloris: string | undefined, coloriChoisi: boolean): number[] {
+  if (!GALERIE_PAR_COULEUR.has(produit.id)) return produit.images.map((_, i) => i);
+  const garde = IMAGE_GARDE[produit.id];
   return produit.images
     .map((_, i) => i)
-    .filter((i) => !studio || (studio[i] != null && (!produit.imageColor?.[i] || produit.imageColor[i] === coloris)));
+    .filter((i) => produit.imageColor?.[i] === coloris || (!coloriChoisi && produit.images[i] === garde));
 }
 
 export default function ProductClient({ params }: { params: Promise<{ id: string }> }) {
@@ -842,6 +843,8 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
   const cur = useCurrency();
   const router = useRouter();
   const [selectedImage, setSelectedImage] = useState(0);
+  // Passe à vrai dès qu'un coloris est choisi (swatch ou photo d'un coloris) : l'image de garde disparaît de la galerie
+  const [coloriChoisi, setColoriChoisi] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<number | null>(0);
   const [added, setAdded] = useState(false);
   const [showToast, setShowToast] = useState(false);
@@ -918,17 +921,17 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
     if (!product) return;
     setSelectedImage(ni);
     const lbl = product.imageColor?.[ni] || product.sizes?.find((s) => s.image === product.images[ni])?.label;
-    if (lbl) setSelectedSize(lbl);
+    if (lbl) { setSelectedSize(lbl); setColoriChoisi(true); }
   }, [product]);
 
   const stepImage = useCallback((delta: number) => {
     if (!product) return;
-    const liste = indicesGalerie(product, selectedSize);
+    const liste = indicesGalerie(product, selectedSize, coloriChoisi);
     if (liste.length < 2) return;
     const n = liste.length;
     const p = Math.max(0, liste.indexOf(selectedImage));
     goToImage(liste[(p + delta + n) % n]);
-  }, [product, selectedImage, selectedSize, goToImage]);
+  }, [product, selectedImage, selectedSize, coloriChoisi, goToImage]);
 
   const openLightbox = (opener: HTMLElement) => {
     lightboxOpenerRef.current = opener;
@@ -1186,9 +1189,11 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
   // Galerie : les canapés à vignettes remplissent un cadre 4:3, comme les cartes ; les autres fiches gardent leur réglage
   const vignettesProduit = VIGNETTES[product.id];
   const imageAffichee = (i: number): string => vignettesProduit?.[i] ?? product.images[i];
-  const galerie = indicesGalerie(product, selectedSize);
+  const galerie = indicesGalerie(product, selectedSize, coloriChoisi);
   const enContain = !vignettesProduit && (product.name.includes('Bubble') || product.category === 'Décorations' || product.imageFit === 'contain');
   const classeImage = enContain ? 'object-contain p-2' : 'object-cover p-2';
+  // Photo sans vignette (ambiance, schéma coté) sur la fiche par coloris : affichée entière, sans recadrage
+  const classePhoto = (i: number): string => (GALERIE_PAR_COULEUR.has(product.id) && !vignettesProduit?.[i] ? 'object-contain p-2' : classeImage);
 
   return (
     <>
@@ -1291,7 +1296,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   preload={selectedImage === 0}
-                  className={classeImage}
+                  className={classePhoto(selectedImage)}
                 />
                 <button
                   type="button"
@@ -1312,7 +1317,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                       aria-label={`Agrandir la photo ${i + 1}`}
                       className="relative aspect-[4/3] overflow-hidden bg-[#F6F2EB]"
                     >
-                      <Image src={imageAffichee(i)} alt={`${product.name} vue ${i + 1}`} fill sizes="(max-width: 640px) 50vw, 25vw" className={classeImage} />
+                      <Image src={imageAffichee(i)} alt={`${product.name} vue ${i + 1}`} fill sizes="(max-width: 640px) 50vw, 25vw" className={classePhoto(i)} />
                     </button>
                   ))}
                 </div>
@@ -1489,6 +1494,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                         key={s.label}
                         onClick={() => {
                           setSelectedSize(s.label);
+                          setColoriChoisi(true);
                           // Saute à la 1ʳᵉ photo de ce coloris (via imageColor si dispo, sinon l'image de l'option)
                           const idx = product.imageColor
                             ? product.imageColor.indexOf(s.label)
