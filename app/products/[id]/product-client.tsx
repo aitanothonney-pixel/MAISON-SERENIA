@@ -15,7 +15,7 @@ import { trackViewItem, trackBeginCheckout } from '@/lib/analytics';
 import { Logo } from '@/components/ui/logo';
 import { CartDrawer } from '@/components/ui/cart-drawer';
 import { formatPrice, useCurrency } from '@/lib/currency';
-import { VIGNETTES, GALERIE_PAR_COULEUR, IMAGE_GARDE } from '@/lib/vignettes';
+import { VIGNETTES, GALERIE_PAR_COULEUR } from '@/lib/vignettes';
 import { isSoldOut } from '@/lib/soldout';
 import { WELCOME_CODE } from '@/components/ui/welcome-popup';
 
@@ -826,14 +826,12 @@ function CartToast({ show, productName }: { show: boolean; productName: string }
 
 // ─── Product Client ───────────────────────────────────────────────────────────
 
-// Photos affichées dans la galerie. Fiches « par coloris » (lustre) : l'image de garde tant qu'aucun coloris
-// n'est choisi, puis uniquement les photos de ce coloris. Les autres fiches gardent toutes leurs photos.
-function indicesGalerie(produit: (typeof products)[number], coloris: string | undefined, coloriChoisi: boolean): number[] {
-  if (!GALERIE_PAR_COULEUR.has(produit.id)) return produit.images.map((_, i) => i);
-  const garde = IMAGE_GARDE[produit.id];
-  return produit.images
-    .map((_, i) => i)
-    .filter((i) => produit.imageColor?.[i] === coloris || (!coloriChoisi && produit.images[i] === garde));
+// Photos affichées dans la galerie. Fiches « par coloris » (lustre) : uniquement les photos du coloris affiché,
+// l'image de garde reste sur les cartes. Les autres fiches gardent toutes leurs photos.
+function indicesGalerie(produit: (typeof products)[number], coloris: string | undefined): number[] {
+  const indices = produit.images.map((_, i) => i);
+  if (!GALERIE_PAR_COULEUR.has(produit.id)) return indices;
+  return indices.filter((i) => produit.imageColor?.[i] === coloris);
 }
 
 export default function ProductClient({ params }: { params: Promise<{ id: string }> }) {
@@ -843,8 +841,6 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
   const cur = useCurrency();
   const router = useRouter();
   const [selectedImage, setSelectedImage] = useState(0);
-  // Passe à vrai dès qu'un coloris est choisi (swatch ou photo d'un coloris) : l'image de garde disparaît de la galerie
-  const [coloriChoisi, setColoriChoisi] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<number | null>(0);
   const [added, setAdded] = useState(false);
   const [showToast, setShowToast] = useState(false);
@@ -921,17 +917,17 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
     if (!product) return;
     setSelectedImage(ni);
     const lbl = product.imageColor?.[ni] || product.sizes?.find((s) => s.image === product.images[ni])?.label;
-    if (lbl) { setSelectedSize(lbl); setColoriChoisi(true); }
+    if (lbl) setSelectedSize(lbl);
   }, [product]);
 
   const stepImage = useCallback((delta: number) => {
     if (!product) return;
-    const liste = indicesGalerie(product, selectedSize, coloriChoisi);
+    const liste = indicesGalerie(product, selectedSize ?? product.sizes?.[0]?.label);
     if (liste.length < 2) return;
     const n = liste.length;
-    const p = Math.max(0, liste.indexOf(selectedImage));
+    const p = liste.includes(selectedImage) ? liste.indexOf(selectedImage) : 0;
     goToImage(liste[(p + delta + n) % n]);
-  }, [product, selectedImage, selectedSize, coloriChoisi, goToImage]);
+  }, [product, selectedImage, selectedSize, goToImage]);
 
   const openLightbox = (opener: HTMLElement) => {
     lightboxOpenerRef.current = opener;
@@ -1189,7 +1185,11 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
   // Galerie : les canapés à vignettes remplissent un cadre 4:3, comme les cartes ; les autres fiches gardent leur réglage
   const vignettesProduit = VIGNETTES[product.id];
   const imageAffichee = (i: number): string => vignettesProduit?.[i] ?? product.images[i];
-  const galerie = indicesGalerie(product, selectedSize, coloriChoisi);
+  // Coloris affiché : le choix, sinon le premier coloris de la fiche ; photo principale : la photo choisie
+  // si elle fait partie de la galerie, sinon la première de la galerie
+  const coloriAffiche = selectedSize ?? product.sizes?.[0]?.label;
+  const galerie = indicesGalerie(product, coloriAffiche);
+  const indexPrincipal = galerie.includes(selectedImage) ? selectedImage : (galerie[0] ?? selectedImage);
   const enContain = !vignettesProduit && (product.name.includes('Bubble') || product.category === 'Décorations' || product.imageFit === 'contain');
   const classeImage = enContain ? 'object-contain p-2' : 'object-cover p-2';
   // Photo sans vignette (ambiance, schéma coté) sur la fiche par coloris : affichée entière, sans recadrage
@@ -1291,12 +1291,12 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
 {/* Grande photo et grille des autres vues (mise en page V2, toutes les fiches) */}
               <div className="group relative aspect-[4/3] overflow-hidden bg-[#F6F2EB]" onDoubleClick={(e) => openLightbox(e.currentTarget)}>
                 <Image
-                  src={imageAffichee(selectedImage)}
+                  src={imageAffichee(indexPrincipal)}
                   alt={product.name}
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  preload={selectedImage === 0}
-                  className={classePhoto(selectedImage)}
+                  preload={indexPrincipal === galerie[0]}
+                  className={classePhoto(indexPrincipal)}
                 />
                 <button
                   type="button"
@@ -1309,7 +1309,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
               </div>
               {galerie.length > 1 && (
                 <div className={`grid gap-2.5 ${galerie.length > 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                  {galerie.map((i) => i === selectedImage ? null : (
+                  {galerie.map((i) => i === indexPrincipal ? null : (
                     <button
                       key={i}
                       type="button"
@@ -1355,8 +1355,8 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                       }}
                     >
                       <Image
-                        src={product.images[selectedImage]}
-                        alt={`${product.name}, photo ${galerie.indexOf(selectedImage) + 1} sur ${galerie.length}`}
+                        src={product.images[indexPrincipal]}
+                        alt={`${product.name}, photo ${galerie.indexOf(indexPrincipal) + 1} sur ${galerie.length}`}
                         fill
                         sizes="92vw"
                         className="object-contain"
@@ -1406,8 +1406,8 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                               type="button"
                               onClick={(e) => { e.stopPropagation(); goToImage(i); }}
                               aria-label={`Afficher la photo ${i + 1}`}
-                              aria-current={i === selectedImage ? 'true' : undefined}
-                              className={`h-2.5 w-2.5 rounded-full transition-all duration-200 ${i === selectedImage ? 'scale-125 bg-white' : 'bg-white/40 hover:bg-white/70'}`}
+                              aria-current={i === indexPrincipal ? 'true' : undefined}
+                              className={`h-2.5 w-2.5 rounded-full transition-all duration-200 ${i === indexPrincipal ? 'scale-125 bg-white' : 'bg-white/40 hover:bg-white/70'}`}
                             />
                           ))}
                         </div>
@@ -1494,7 +1494,6 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                         key={s.label}
                         onClick={() => {
                           setSelectedSize(s.label);
-                          setColoriChoisi(true);
                           // Saute à la 1ʳᵉ photo de ce coloris (via imageColor si dispo, sinon l'image de l'option)
                           const idx = product.imageColor
                             ? product.imageColor.indexOf(s.label)
