@@ -376,6 +376,9 @@ const BUNDLE_VISUALS: Record<string, { canape: { src: string; w: number; h: numb
 const GIFT_PRICE = 60;
 const GIFT_SIZE = '50×70 cm';
 
+// Couleur de chaque ensemble, relevée sur les photos (pastilles du sélecteur)
+const BUNDLE_HEX: Record<string, string> = { blanc: '#F6F2EB', bleu: '#0b2768', rouge: '#89040b' };
+
 function BundlesSection({ onCartOpen }: { onCartOpen: () => void }) {
   const cur = useCurrency();
   const { addItem } = useCart();
@@ -409,228 +412,172 @@ function BundlesSection({ onCartOpen }: { onCartOpen: () => void }) {
 
   return (
     <>
-      <section id="section-packs" className="scroll-mt-20 bg-[#F6F2EB] py-24 md:py-28">
+      <section id="section-packs" className="scroll-mt-20 bg-[#F6F2EB] py-20 md:py-28">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           {/* En-tête */}
-          <div className="mb-14 text-center">
+          <div className="mb-12 text-center md:mb-14">
             <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.3em] text-[#7F6A52]">
               Notre nouvelle offre · {BUNDLES.length} ensembles au choix
             </p>
-            <h2 className="pdp-display text-4xl font-semibold tracking-[-0.03em] text-[#221607] md:text-6xl">
+            <h2 className="pdp-display text-4xl font-semibold tracking-[-0.03em] text-[#221607] md:text-5xl">
               Nos ensembles Bubble
             </h2>
-            <p className="mx-auto mt-5 max-w-xl text-balance text-[17px] leading-relaxed text-[#4D4842]">
-              Le canapé et son fauteuil assortis — avec un tableau offert au choix (taille 50×70 cm).
-            </p>
-          </div>
-
-          {/* Choix de l'ensemble : les coloris sont visibles d'un coup d'œil */}
-          <div className="mb-12 grid grid-cols-3 gap-3 md:gap-5">
-            {BUNDLES.map((b) => {
-              const on = b.slug === bundle.slug;
-              return (
-                <button
-                  key={b.slug}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setActiveSlug(b.slug)}
-                  className={`group flex flex-col items-start gap-3 border px-3 py-4 text-left transition-all duration-500 md:flex-row md:items-center md:gap-5 md:px-7 md:py-6 ${
-                    on
-                      ? 'border-[#221607] bg-white shadow-[0_24px_50px_-30px_rgba(34,22,7,0.5)]'
-                      : 'border-[#D8C9B5] hover:border-[#221607]'
-                  }`}
-                >
-                  <span className="min-w-0">
-                    <span className="pdp-display block text-[17px] font-semibold tracking-[-0.02em] text-[#221607] md:text-3xl">
-                      {b.color}
-                    </span>
-                    <span className="mt-1 hidden text-[10px] uppercase tracking-[0.18em] text-[#7F6A52] md:block md:text-xs">
-                      Canapé + fauteuil
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
           </div>
 
           <AnimatePresence mode="wait">
             <motion.div
               key={bundle.slug}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="grid gap-14 lg:grid-cols-12 lg:gap-16"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.5, ease: CATEGORY_EASE }}
+              className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr]"
             >
-              {/* Vitrine : canapé et fauteuil à la même échelle, dans un cadre fin (proposition 3) */}
-              <div className="lg:col-span-8">
-                {/* Déclenchement sur le conteneur : le cadre et le reflet démarrent masqués, donc invisibles pour l'observateur */}
-                <motion.div
-                  initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true, amount: 0.3 }}
-                  className="relative overflow-hidden bg-white px-7 pb-7 pt-12 md:px-[52px] md:pb-[30px] md:pt-[50px]"
-                >
-                  {/* Cadre fin qui se dessine à l'arrivée */}
-                  <motion.span
-                    aria-hidden
-                    variants={{
-                      hidden: { clipPath: 'inset(0% 0% 100% 0%)' },
-                      show: { clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 1.8, ease: CATEGORY_EASE, delay: 0.1 } },
-                    }}
-                    className="pointer-events-none absolute inset-[14px] border border-[#E6DCCD]"
-                  />
-                  {/* Reflet doré qui traverse la vitrine */}
-                  <motion.span
-                    aria-hidden
-                    variants={{
-                      hidden: { x: '-100%' },
-                      show: { x: '100%', transition: { duration: 2.2, ease: CATEGORY_EASE, delay: 0.35 } },
-                    }}
-                    className="pointer-events-none absolute inset-0"
-                    style={{ background: 'linear-gradient(100deg, transparent 35%, rgba(166,138,109,0.16) 50%, transparent 65%)' }}
-                  />
+              {/* Vitrine : canapé et fauteuil à la même échelle, sur fond taupe */}
+              <div className="relative flex min-h-[440px] flex-col items-center justify-center bg-[#E9E1D3] px-6 py-20 md:min-h-[600px] md:px-14 md:py-24">
+                <p className={`absolute left-6 top-8 md:left-14 md:top-14 ${BUNDLE_LEGENDE}`}>
+                  Ensemble Bubble · {bundle.color}
+                </p>
+                <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-end sm:gap-7">
+                  <Link href={`/products/${bundle.canapeId}`} className="block">
+                    <Image
+                      src={visual.canape.src}
+                      alt={canape.name}
+                      width={visual.canape.w}
+                      height={visual.canape.h}
+                      className="h-[120px] w-auto mix-blend-multiply transition-transform duration-700 hover:scale-[1.02] sm:h-[110px] xl:h-[150px]"
+                    />
+                  </Link>
+                  <Link href={`/products/${bundle.fauteuilId}`} className="block">
+                    <Image
+                      src={visual.fauteuil.src}
+                      alt={fauteuil.name}
+                      width={visual.fauteuil.w}
+                      height={visual.fauteuil.h}
+                      className="h-[120px] w-auto mix-blend-multiply transition-transform duration-700 hover:scale-[1.02] sm:h-[110px] xl:h-[150px]"
+                    />
+                  </Link>
+                </div>
+                <div className="mt-10 flex flex-col items-center gap-2 text-[12px] tracking-wide text-[#4D4842] sm:mt-12 sm:flex-row sm:gap-12">
+                  <span>{canape.name}</span>
+                  <span>{fauteuil.name}</span>
+                </div>
+              </div>
 
-                  <div className="relative flex flex-col items-center gap-8 md:flex-row md:items-start md:justify-center md:gap-6">
-                    <motion.div
-                      variants={{
-                        hidden: { x: -90, opacity: 0 },
-                        show: { x: 0, opacity: 1, transition: { duration: 1.6, ease: CATEGORY_EASE, delay: 0.15 } },
-                      }}
-                      whileHover={{ y: -6 }}
-                      className="flex flex-col items-center text-center"
-                    >
-                      <Link href={`/products/${bundle.canapeId}`} className="group block">
-                        <Image
-                          src={visual.canape.src}
-                          alt={canape.name}
-                          width={visual.canape.w}
-                          height={visual.canape.h}
-                          className="h-[118px] w-auto transition-transform duration-700 group-hover:scale-[1.03] md:h-[180px]"
+              {/* Fiche d'achat */}
+              <div className="flex flex-col bg-white px-6 py-14 md:px-14 md:py-16">
+                <p className={BUNDLE_LEGENDE}>Ensemble Bubble · {bundle.color}</p>
+                <h3 className="pdp-display mt-4 text-3xl font-semibold leading-[1.04] tracking-[-0.03em] text-[#221607] md:text-[44px]">
+                  Canapé et fauteuil assortis
+                </h3>
+                <p className="mt-4 text-[15px] leading-relaxed text-[#4D4842]">
+                  Deux pièces sculpturales dans un même coloris, pour un salon complet. Un tableau offert au choix.
+                </p>
+
+                {/* Coloris */}
+                <div className="mt-8 border-t border-[#D8C9B5]">
+                  {BUNDLES.map((b) => {
+                    const on = b.slug === bundle.slug;
+                    return (
+                      <button
+                        key={b.slug}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setActiveSlug(b.slug)}
+                        className="flex w-full items-center gap-4 border-b border-[#D8C9B5] py-3.5 text-left"
+                      >
+                        <span
+                          aria-hidden
+                          className="h-4 w-4 shrink-0 rounded-full border border-[#221607]/20"
+                          style={{ backgroundColor: BUNDLE_HEX[b.slug] }}
                         />
-                      </Link>
-                      <p className={`mt-6 ${BUNDLE_LEGENDE}`}>Canapé 3 places</p>
-                      <p className="titre-produit mt-2 text-black">{canape.name}</p>
-                      <p className="price-luxe mt-1.5 text-[15px] text-[#221607]">{formatPrice(canapePromo, cur)}</p>
-                    </motion.div>
+                        <span className={`text-[16px] text-[#221607] ${on ? 'font-semibold' : ''}`}>{b.color}</span>
+                        {on && <span className={`ml-auto ${BUNDLE_LEGENDE}`}>Sélectionné</span>}
+                      </button>
+                    );
+                  })}
+                </div>
 
-                    <motion.div
-                      variants={{
-                        hidden: { x: 90, opacity: 0 },
-                        show: { x: 0, opacity: 1, transition: { duration: 1.6, ease: CATEGORY_EASE, delay: 0.3 } },
-                      }}
-                      whileHover={{ y: -6 }}
-                      className="flex flex-col items-center text-center"
-                    >
-                      <Link href={`/products/${bundle.fauteuilId}`} className="group block">
-                        <Image
-                          src={visual.fauteuil.src}
-                          alt={fauteuil.name}
-                          width={visual.fauteuil.w}
-                          height={visual.fauteuil.h}
-                          className="h-[118px] w-auto transition-transform duration-700 group-hover:scale-[1.03] md:h-[180px]"
-                        />
-                      </Link>
-                      <p className={`mt-6 ${BUNDLE_LEGENDE}`}>Fauteuil</p>
-                      <p className="titre-produit mt-2 text-black">{fauteuil.name}</p>
-                      <p className="price-luxe mt-1.5 text-[15px] text-[#221607]">{formatPrice(fauteuilPromo, cur)}</p>
-                    </motion.div>
-                  </div>
-                </motion.div>
+                {/* Détail de l'ensemble */}
+                <ul className="mt-4">
+                  <li className="flex items-center justify-between gap-4 border-b border-[#EFE7DA] py-3">
+                    <span className="titre-produit text-black">{canape.name}</span>
+                    <span className="price-luxe text-[15px] text-[#221607]">{formatPrice(canapePromo, cur)}</span>
+                  </li>
+                  <li className="flex items-center justify-between gap-4 border-b border-[#EFE7DA] py-3">
+                    <span className="titre-produit text-black">{fauteuil.name}</span>
+                    <span className="price-luxe text-[15px] text-[#221607]">{formatPrice(fauteuilPromo, cur)}</span>
+                  </li>
+                  <li className="flex items-center justify-between gap-4 border-b border-[#EFE7DA] py-3">
+                    <span className="titre-produit text-black">Tableau offert · 50×70 cm</span>
+                    {offerOn ? (
+                      <span className="flex items-center gap-3">
+                        <s className="price-luxe text-sm text-[#8A8178]">{formatPrice(GIFT_PRICE, cur)}</s>
+                        <span className="border border-[#221607] px-2 py-1 text-[10px] font-medium uppercase tracking-[0.22em] text-[#221607]">Offert</span>
+                      </span>
+                    ) : (
+                      <span className={`${BUNDLE_LEGENDE} text-[#8A8178]`}>Non ajouté</span>
+                    )}
+                  </li>
+                </ul>
 
-                {/* Choix du tableau offert */}
-                <div className="mt-7">
-                  <p className={`mb-3 ${BUNDLE_LEGENDE}`}>Votre tableau</p>
-                  <div className={`flex items-center gap-5 transition-opacity duration-300 ${offerOn ? 'opacity-100' : 'opacity-40'}`}>
-                    <button
-                      type="button"
-                      onClick={() => setGiftLightbox(true)}
-                      title="Voir le tableau en grand"
-                      aria-label="Voir le tableau en grand"
-                      className="relative h-24 w-[72px] shrink-0 cursor-zoom-in overflow-hidden border border-[#E6DCCD] bg-white"
-                    >
-                      <Image src={gift.images[0]} alt={gift.name} fill sizes="72px" className="object-cover transition-transform duration-500 hover:scale-105" />
-                    </button>
+                {/* Tableau offert : vignette (agrandissable), choix et ajout au panier */}
+                <div className={`mt-5 flex items-center gap-5 transition-opacity duration-300 ${offerOn ? 'opacity-100' : 'opacity-50'}`}>
+                  <button
+                    type="button"
+                    onClick={() => setGiftLightbox(true)}
+                    title="Voir le tableau en grand"
+                    aria-label="Voir le tableau en grand"
+                    className="relative h-20 w-16 shrink-0 cursor-zoom-in overflow-hidden border border-[#E6DCCD] bg-white"
+                  >
+                    <Image src={gift.images[0]} alt={gift.name} fill sizes="64px" className="object-cover transition-transform duration-500 hover:scale-105" />
+                  </button>
+                  <div className="min-w-0 flex-1">
                     <select
                       aria-label="Choisir le tableau offert"
                       value={selectedTableau}
                       onChange={(e) => setSelectedTableau(Number(e.target.value))}
                       disabled={!offerOn}
-                      className="flex-1 cursor-pointer border-0 border-b border-[#D8C9B5] bg-transparent py-2.5 text-[15px] text-[#221607] outline-none focus:border-[#221607] disabled:cursor-not-allowed"
+                      className="w-full cursor-pointer border-0 border-b border-[#D8C9B5] bg-transparent py-2 text-[14px] text-[#221607] outline-none focus:border-[#221607] disabled:cursor-not-allowed"
                     >
                       {tableaux.map((t) => (
                         <option key={t.id} value={t.id}>{t.name}</option>
                       ))}
                     </select>
+                    <label className="mt-3 flex cursor-pointer select-none items-center gap-3 text-[13px] text-[#4D4842]">
+                      <input
+                        type="checkbox"
+                        checked={offerOn}
+                        onChange={(e) => setOfferOn(e.target.checked)}
+                        aria-label="Ajouter le tableau offert au panier"
+                        className="h-4 w-4 accent-[#221607]"
+                      />
+                      Ajouter le tableau offert (50×70 cm), gratuit
+                    </label>
                   </div>
-                  <label className="mt-4 flex cursor-pointer select-none items-center gap-3 text-[13px] text-[#4D4842]">
-                    <input
-                      type="checkbox"
-                      checked={offerOn}
-                      onChange={(e) => setOfferOn(e.target.checked)}
-                      aria-label="Ajouter le tableau offert au panier"
-                      className="h-4 w-4 accent-[#221607]"
-                    />
-                    Ajouter le tableau offert (50×70 cm), gratuit
-                  </label>
                 </div>
-              </div>
-
-              {/* Détail et achat */}
-              <div className="lg:col-span-4">
-                <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.3em] text-[#7F6A52]">
-                  Ensemble Bubble · {bundle.color}
-                </p>
-                <h3 className="pdp-display text-4xl font-semibold leading-[1.04] tracking-[-0.03em] text-[#221607] md:text-5xl">
-                  Canapé et fauteuil assortis
-                </h3>
-                <p className="mt-5 max-w-md text-[16px] leading-relaxed text-[#4D4842]">
-                  Deux pièces sculpturales dans un même coloris, pour un salon complet. Un tableau offert au choix.
-                </p>
-
-                <ul className="mt-9 border-t border-[#D8C9B5]">
-                  <li className="flex items-center justify-between gap-4 border-b border-[#D8C9B5] py-4">
-                    <span className="titre-produit text-black">{canape.name}</span>
-                    <span className="price-luxe text-[15px] text-[#221607]">{formatPrice(canapePromo, cur)}</span>
-                  </li>
-                  <li className="flex items-center justify-between gap-4 border-b border-[#D8C9B5] py-4">
-                    <span className="titre-produit text-black">{fauteuil.name}</span>
-                    <span className="price-luxe text-[15px] text-[#221607]">{formatPrice(fauteuilPromo, cur)}</span>
-                  </li>
-                  <li className="flex items-center justify-between gap-4 border-b border-[#D8C9B5] py-4">
-                    <span className="titre-produit text-black">Tableau offert · 50×70 cm</span>
-                    {offerOn ? (
-                      <span className="flex items-center gap-3">
-                        <s className="price-luxe text-sm text-[#8A8178]">{formatPrice(GIFT_PRICE, cur)}</s>
-                        <span className={BUNDLE_LEGENDE}>Offert</span>
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-medium uppercase tracking-[0.25em] text-[#8A8178]">Non ajouté</span>
-                    )}
-                  </li>
-                </ul>
 
                 {/* Prix */}
-                <div className="mt-10 border-t border-[#D8C9B5] pt-8">
+                <div className="mt-auto pt-10">
                   <p className={BUNDLE_LEGENDE}>Prix de l’ensemble</p>
                   <p className="price-luxe mt-3 text-5xl leading-none text-[#221607]">{formatPrice(BUNDLE_PRICE, cur)}</p>
                   <p className="mt-4 text-[13px] text-[#7F6A52]">
-                    Au lieu de <s className="text-[#8A8178]">{formatPrice(sum, cur)}</s> · vous économisez {formatPrice(economie, cur)}
+                    Au lieu de <s className="whitespace-nowrap text-[#8A8178]">{formatPrice(sum, cur)}</s> · vous économisez <span className="whitespace-nowrap">{formatPrice(economie, cur)}</span>
                   </p>
                 </div>
 
-                <div className="mt-8 space-y-3">
+                <div className="mt-7 grid gap-3">
                   <button
                     type="button"
                     onClick={() => addBundle(true)}
-                    className="w-full bg-[#221607] py-5 text-[13px] font-medium uppercase tracking-[0.12em] text-[#F6F2EB] transition-transform duration-500 hover:-translate-y-0.5"
+                    className="bg-[#221607] py-5 text-[13px] font-medium uppercase tracking-[0.12em] text-[#F6F2EB] transition-transform duration-500 hover:-translate-y-0.5"
                   >
                     Acheter cet ensemble
                   </button>
                   <button
                     type="button"
                     onClick={() => addBundle(false)}
-                    className={`w-full border py-4 text-[13px] font-medium uppercase tracking-[0.12em] transition-colors duration-500 ${
+                    className={`border py-4 text-[13px] font-medium uppercase tracking-[0.12em] transition-colors duration-500 ${
                       added
                         ? 'border-[#221607] bg-[#221607] text-[#F6F2EB]'
                         : 'border-[#221607] text-[#221607] hover:bg-[#221607] hover:text-[#F6F2EB]'
