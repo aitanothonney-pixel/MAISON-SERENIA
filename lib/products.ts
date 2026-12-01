@@ -749,6 +749,9 @@ const exactPriceProducts: Product[] = [
       '/catalog/lustre-globes-transparent-3-tetes-ambiance.webp',
       // Infographie « Amber – 3 heads », fournie avec les photos transparentes : à remplacer par l'infographie transparent
       '/catalog/lustre-globes-ambre-3-tetes-infographie.webp',
+      '/catalog/lustre-globes-ambre-barre-3-studio.webp',
+      '/catalog/lustre-globes-ambre-barre-3-ambiance.webp',
+      '/catalog/lustre-globes-ambre-barre-3-infographie.webp',
     ],
     imageColor: [
       'Transparent', 'Transparent', 'Transparent',
@@ -757,6 +760,7 @@ const exactPriceProducts: Product[] = [
       'Amber · 3 têtes', 'Amber · 3 têtes', 'Amber · 3 têtes',
       'Smoke gray · 3 têtes', 'Smoke gray · 3 têtes', 'Smoke gray · 3 têtes',
       'Transparent · 3 têtes', 'Transparent · 3 têtes', 'Transparent · 3 têtes',
+      'Amber · Barre 3 (Long)', 'Amber · Barre 3 (Long)', 'Amber · Barre 3 (Long)',
     ],
     dimensions: 'Câble ajustable jusqu\'à 150 cm · dimensions selon le format',
     material: 'Métal doré & verre soufflé · douille E27 (LED)',

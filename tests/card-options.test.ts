@@ -38,6 +38,7 @@ describe('cardOptionsOf — options visibles sur les cartes de collection', () =
       'Amber · 3 têtes',
       'Smoke gray · 3 têtes',
       'Transparent · 3 têtes',
+      'Amber · Barre 3 (Long)',
     ]);
     // « Combinaison » mêle les coloris : pas de pastille unique
     expect(options?.filter((o) => o.swatch).length).toBe(15);
