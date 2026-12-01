@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 import { BrevoTracker } from '@/components/ui/brevo-tracker';
+import { appliquerConsentementAnalytique } from '@/lib/analytics';
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 const STORAGE_KEY = 'cookie-consent';
 
 type Choice = 'accepted' | 'refused';
@@ -43,6 +42,10 @@ export function CookieConsent() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setChoice(stored);
     setVisible(stored === null);
+    // Mesure d'audience appliquée à chaque chargement (sauf espace d'administration, sans mesure)
+    if (stored && !window.location.pathname.startsWith('/gestion')) {
+      appliquerConsentementAnalytique(stored === 'accepted');
+    }
     const reopen = () => setVisible(true);
     window.addEventListener('cookie-settings-open', reopen);
     return () => window.removeEventListener('cookie-settings-open', reopen);
@@ -61,23 +64,13 @@ export function CookieConsent() {
     } catch {
       /* ignoré : voir saveChoice */
     }
+    appliquerConsentementAnalytique(next === 'accepted');
     setChoice(next);
     setVisible(false);
   };
 
   return (
     <>
-      {choice === 'accepted' && GA_ID && (
-        <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
-          <Script id="ga4-init" strategy="afterInteractive">
-            {`window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', '${GA_ID}');`}
-          </Script>
-        </>
-      )}
       {choice === 'accepted' && <BrevoTracker />}
       {visible && (
         <div

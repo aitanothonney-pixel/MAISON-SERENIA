@@ -11,7 +11,7 @@ import { BLACK_FRIDAY_PROMO, formatPromoEnd } from '@/lib/promotions';
 import { categoryToSlug } from '@/lib/collections';
 import { useWishlist } from '@/lib/useWishlist';
 import { useCart } from '@/lib/useCart';
-import { trackViewItem, trackBeginCheckout } from '@/lib/analytics';
+import { trackViewItem, trackBeginCheckout, identifiantsGaPourCommande } from '@/lib/analytics';
 import { Logo } from '@/components/ui/logo';
 import { CartDrawer } from '@/components/ui/cart-drawer';
 import { formatPrice, useCurrency } from '@/lib/currency';
@@ -259,14 +259,14 @@ function CheckoutDrawer({
 
   const handlePay = async () => {
     setPayLoading(true);
-    trackBeginCheckout([{ id: product.id, qty: 1, size }], merchandiseTotal);
+    trackBeginCheckout([{ id: product.id, qty: 1, size }], finalTotal);
     // Paiement réel via Stripe uniquement. En cas d'indisponibilité : message
     // d'erreur clair, JAMAIS de fausse confirmation.
     try {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: [{ id: product.id, qty: 1, size }], promo: welcomeActive }),
+        body: JSON.stringify({ items: [{ id: product.id, qty: 1, size }], promo: welcomeActive, ga: identifiantsGaPourCommande() }),
       });
       const data = await res.json();
       if (data?.url) {

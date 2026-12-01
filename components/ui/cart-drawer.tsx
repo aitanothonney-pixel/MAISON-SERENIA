@@ -1,13 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, X, Minus, Plus, Trash2, Lock, Check, Truck, CreditCard, Package, Sparkles } from 'lucide-react';
 import { products, nice99 } from '@/lib/products';
 import { useCart } from '@/lib/useCart';
-import { trackBeginCheckout } from '@/lib/analytics';
+import { trackBeginCheckout, trackViewCart, identifiantsGaPourCommande } from '@/lib/analytics';
 import { formatPrice, useCurrency } from '@/lib/currency';
 import { WELCOME_CODE } from '@/components/ui/welcome-popup';
 import { brevoTrackCart, brevoTrackOrder } from '@/lib/brevoTracking';
@@ -164,6 +164,18 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const freeShippingProgress = Math.min(100, Math.round((merchandise / FREE_SHIPPING_THRESHOLD) * 100));
   const total = merchandise + shipping;
 
+  // Mesure GA4 : panier consulté, une fois à chaque ouverture du tiroir
+  const panierVu = useRef(false);
+  useEffect(() => {
+    if (!open) {
+      panierVu.current = false;
+      return;
+    }
+    if (panierVu.current || items.length === 0) return;
+    panierVu.current = true;
+    trackViewCart(items.map((i) => ({ id: i.id, qty: i.qty, size: i.size })), total);
+  }, [open, items, total]);
+
   // Suivi Brevo « panier abandonné » : on signale le panier à chaque changement.
   useEffect(() => {
     if (cartProducts.length === 0) return;
@@ -225,12 +237,12 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const handleCheckout = async () => {
     if (checkoutLoading) return;
     setCheckoutLoading(true);
-    trackBeginCheckout(items.map((i) => ({ id: i.id, qty: i.qty, size: i.size })), merchandise);
+    trackBeginCheckout(items.map((i) => ({ id: i.id, qty: i.qty, size: i.size })), total);
     try {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: items.map((i) => ({ id: i.id, qty: i.qty, size: i.size })), promo: welcomeActive }),
+        body: JSON.stringify({ items: items.map((i) => ({ id: i.id, qty: i.qty, size: i.size })), promo: welcomeActive, ga: identifiantsGaPourCommande() }),
       });
       const data = await res.json();
       // Rupture de stock sur un article géré : message clair, aucun paiement lancé.

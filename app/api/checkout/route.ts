@@ -1,6 +1,7 @@
 import { products, nice99 } from '@/lib/products';
 import { reserveStock, releaseReservation } from '@/lib/inventory';
 import { isSoldOut } from '@/lib/soldout';
+import { identifiantsGaValides } from '@/lib/ga-mp';
 
 // Runtime Node.js, jamais mis en cache
 export const runtime = 'nodejs';
@@ -72,7 +73,7 @@ export async function POST(req: Request) {
   const { key, error: keyError } = validateKey(process.env.STRIPE_SECRET_KEY);
   if (!key) return Response.json({ error: 'config', message: keyError }, { status: 500 });
 
-  let body: { items?: { id: number; qty: number; size?: string }[]; promo?: boolean };
+  let body: { items?: { id: number; qty: number; size?: string }[]; promo?: boolean; ga?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -89,9 +90,12 @@ export async function POST(req: Request) {
       const sizeMatch = product.sizes && it.size ? product.sizes.find((s) => s.label === it.size) : undefined;
       const unit = sizeMatch ? sizeMatch.price : isBubble(product.id) ? nice99(Math.round(product.price * 0.7)) : product.price;
       const label = sizeMatch ? `${product.name} — ${sizeMatch.label}` : product.name;
-      return { product, qty, unit, label };
+      return { product, qty, unit, label, size: sizeMatch?.label };
     })
-    .filter(Boolean) as { product: typeof products[0]; qty: number; unit: number; label: string }[];
+    .filter(Boolean) as { product: typeof products[0]; qty: number; unit: number; label: string; size?: string }[];
+
+  // Identifiants GA4 : transmis seulement si le client a accepté la mesure (sinon null)
+  const ga = identifiantsGaValides(body.ga);
 
   if (cart.length === 0) return Response.json({ error: 'Panier vide' }, { status: 400 });
 
@@ -203,7 +207,20 @@ export async function POST(req: Request) {
       params[`shipping_address_collection[allowed_countries][${i}]`] = c;
     });
 
-    params['success_url'] = `${origin}/commande/succes?session_id={CHECKOUT_SESSION_ID}`;
+    // Mesure GA4 du paiement (webhook Stripe) : uniquement si le client a accepté la mesure.
+    // Les articles sont joints avec leur prix réellement facturé (remises comprises).
+    if (ga) {
+      params['metadata[ga_client_id]'] = ga.client_id;
+      if (ga.session_id) params['metadata[ga_session_id]'] = ga.session_id;
+      const articlesGa = JSON.stringify(
+        cart.map((x) => ({ i: x.product.id, v: x.size ?? '', q: x.qty, p: chf(x.unit * factor) })),
+      );
+      // Limite Stripe : 500 caractères par valeur de metadata
+      if (articlesGa.length <= 480) params['metadata[ga_items]'] = articlesGa;
+    }
+
+    // Pas d'identifiant de session dans l'URL de retour : elle ne sert plus à rien ici
+    params['success_url'] = `${origin}/commande/succes`;
     params['cancel_url'] = `${origin}/?panier=annule`;
 
     const session = await stripeRequest('/checkout/sessions', key, params);

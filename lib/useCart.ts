@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { trackAddToCart } from './analytics';
+import { trackAddToCart, trackRemoveFromCart } from './analytics';
 import { isSoldOut } from './soldout';
 
 const KEY = 'ms_cart';
@@ -61,20 +61,26 @@ export function useCart() {
   }, []);
 
   const removeItem = useCallback((id: number, size?: string) => {
+    // Quantité retirée, lue dans le stockage (source de vérité) avant la mise à jour
+    const ligne = readStorage().find((x) => sameLine(x, { id, size }));
     setItems((prev) => {
       const next = prev.filter((x) => !sameLine(x, { id, size }));
       persist(next);
       return next;
     });
+    if (ligne) trackRemoveFromCart(id, size, ligne.qty);
   }, []);
 
   const updateQty = useCallback((id: number, qty: number, size?: string) => {
     if (qty < 1) return;
+    const ligne = readStorage().find((x) => sameLine(x, { id, size }));
     setItems((prev) => {
       const next = prev.map((x) => (sameLine(x, { id, size }) ? { ...x, qty } : x));
       persist(next);
       return next;
     });
+    // Quantité diminuée : on signale seulement la différence retirée
+    if (ligne && qty < ligne.qty) trackRemoveFromCart(id, size, ligne.qty - qty);
   }, []);
 
   const clearCart = useCallback(() => {

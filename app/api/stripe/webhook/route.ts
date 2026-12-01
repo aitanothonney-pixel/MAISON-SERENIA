@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
 import { sbInsert, sbUpsertIgnore, sbUpdate, sbRpc, sbSelect, isSupabaseConfigured } from '@/lib/supabaseAdmin';
+import { mesurerAchatGa4, type SessionPayee } from '@/lib/ga-mp';
 
 // Le webhook lit le corps BRUT (vérification de signature) : runtime Node, jamais caché.
 export const runtime = 'nodejs';
@@ -31,6 +32,20 @@ export async function POST(req: Request) {
     event = await stripe.webhooks.constructEventAsync(raw, sig, webhookSecret);
   } catch (e) {
     return Response.json({ error: 'signature invalide', message: e instanceof Error ? e.message : String(e) }, { status: 400 });
+  }
+
+  // 1 bis) Mesure GA4 du paiement, au moment où Stripe le confirme. Indépendante de Supabase
+  // et jamais bloquante : une erreur de mesure est journalisée, la commande suit son cours.
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
+    await mesurerAchatGa4(event.data.object as unknown as SessionPayee, {
+      mesureId: process.env.NEXT_PUBLIC_GA_ID?.trim(),
+      secret: process.env.GA4_API_SECRET?.trim(),
+      debug: process.env.GA4_DEBUG === '1',
+      fetch,
+      lirePaymentIntent: (id) => stripe.paymentIntents.retrieve(id),
+      ecrirePaymentIntent: (id, metadata) => stripe.paymentIntents.update(id, { metadata }),
+      journal: (message) => console.error('[ga4]', message),
+    }).catch((e) => console.error('[ga4] erreur de mesure', e instanceof Error ? e.message : String(e)));
   }
 
   // 2) Sans Supabase configuré, rien à persister : on acquitte (évite les relances Stripe).
