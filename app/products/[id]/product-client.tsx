@@ -854,6 +854,19 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
     if (product?.sizes?.length) setSelectedSize(product.sizes[0].label);
   }, [product]);
 
+  // Lien depuis une carte de collection (?format=…) : le format choisi est présélectionné, avec ses photos
+  useEffect(() => {
+    if (!product?.sizes) return;
+    const format = new URLSearchParams(window.location.search).get('format');
+    const choisi = product.sizes.find((s) => s.label === format);
+    if (!choisi) return;
+    // Format demandé par l'adresse : présélection au montage, motif légitime.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelectedSize(choisi.label);
+    const idx = product.imageColor ? product.imageColor.indexOf(choisi.label) : (choisi.image ? product.images.indexOf(choisi.image) : -1);
+    if (idx >= 0) setSelectedImage(idx);
+  }, [product]);
+
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [id]);
 
   useEffect(() => {

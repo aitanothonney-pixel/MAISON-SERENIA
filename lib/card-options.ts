@@ -1,5 +1,5 @@
 // Options affichées sur les cartes de collection : pour chaque produit, la liste de ses tailles
-// ou de ses coloris, avec la photo (ou la pastille) et le prix de chaque option.
+// ou de ses coloris, avec la photo (ou la pastille), le prix et la fiche de chaque option.
 import { products, getVariantGroup, getVariantGroupKey, NON_COLLAPSING_GROUPS, type Product } from './products';
 import { swatchColors } from './swatches';
 import { indicesGalerie } from './galerie';
@@ -12,6 +12,8 @@ export type CardOption = {
   image?: string;
   /** Une couleur (pastille pleine) ou deux (pastille coupée en deux). */
   swatch?: string | [string, string];
+  /** Fiche ouverte au clic : celle du produit avec le format choisi, ou celle du coloris (variante). */
+  href: string;
 };
 
 // Couleurs des lustres rétro : elles ne sont pas stockées avec leurs tailles.
@@ -38,6 +40,11 @@ function photoDuFormat(product: Product, label: string): string | undefined {
   return premiere === undefined ? undefined : product.images[premiere];
 }
 
+// Fiche du produit, sur le format choisi (lue par la fiche au chargement)
+function ficheDuFormat(product: Product, label: string): string {
+  return `/products/${product.id}?format=${encodeURIComponent(label)}`;
+}
+
 /**
  * Options à montrer sur la carte d'un produit, ou null si la carte n'en a pas.
  * - Tailles / coloris de la fiche avec photo (lampe 1 à 4 lumières, lustre vitrail 24 coloris…).
@@ -56,6 +63,7 @@ export function cardOptionsOf(product: Product): CardOption[] | null {
       price: s.price,
       image: photoDuFormat(product, s.label),
       swatch: s.swatch ?? swatchColors(s.label) ?? undefined,
+      href: ficheDuFormat(product, s.label),
     }));
   }
 
@@ -66,6 +74,7 @@ export function cardOptionsOf(product: Product): CardOption[] | null {
       price: s.price,
       image: s.image ?? product.images[0],
       swatch: s.swatch ?? SWATCH_BY_LABEL[s.label],
+      href: ficheDuFormat(product, s.label),
     }));
   }
 
@@ -80,6 +89,7 @@ export function cardOptionsOf(product: Product): CardOption[] | null {
         price: member?.price ?? product.price,
         image: member?.images[0] ?? product.images[0],
         swatch: v.colorHex,
+        href: `/products/${v.productId}`,
       };
     });
   }

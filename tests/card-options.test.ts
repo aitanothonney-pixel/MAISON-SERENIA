@@ -14,6 +14,11 @@ describe('cardOptionsOf — options visibles sur les cartes de collection', () =
     ]);
   });
 
+  it('chaque option mène à sa fiche, avec son format', () => {
+    const opts = cardOptionsOf(byId(129));
+    expect(opts?.[1].href).toBe(`/products/129?format=${encodeURIComponent('2 lumières')}`);
+  });
+
   it('lustre vitrail : les 24 coloris sont listés', () => {
     expect(cardOptionsOf(byId(131))?.length).toBe(24);
   });

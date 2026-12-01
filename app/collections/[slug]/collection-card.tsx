@@ -1,8 +1,9 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from 'react';
 import { useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { nice99, type Product } from '@/lib/products';
 import { formatPrice, useCurrency } from '@/lib/currency';
@@ -30,6 +31,13 @@ export function CollectionCard({ product, position }: { product: Product; positi
   const cur = useCurrency();
   const [idx, setIdx] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  // Une vignette ou une pastille ouvre la fiche de son format, sans passer par le lien de la carte
+  const ouvre = (e: ReactMouseEvent | ReactKeyboardEvent, url: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    router.push(url);
+  };
   const isBubble = product.name.includes('Bubble');
   const soldOut = isSoldOut(product.id);
   const promoPrice = isBubble ? nice99(Math.round(product.price * 0.7)) : product.price;
@@ -112,7 +120,7 @@ export function CollectionCard({ product, position }: { product: Product; positi
           <div className="mt-auto pt-5">
             <ul className="grid grid-cols-4 gap-2">
               {shown.map((o, i) => (
-                <li key={o.key} className="min-w-0">
+                <li key={o.key} className="min-w-0 cursor-pointer" role="link" tabIndex={0} aria-label={`Voir ${o.label}`} onClick={(e) => ouvre(e, o.href)} onKeyDown={(e) => { if (e.key === 'Enter') ouvre(e, o.href); }}>
                   <div className={`relative aspect-square overflow-hidden border bg-[#F3EFE8] ${i === 0 ? 'border-black' : 'border-neutral-200'}`}>
                     {o.image ? <Image src={o.image} alt="" fill sizes="90px" className="object-cover" /> : <span aria-hidden="true" className="absolute inset-0" style={swatchStyle(o.swatch)} />}
                   </div>
@@ -133,7 +141,7 @@ export function CollectionCard({ product, position }: { product: Product; positi
                 </span>
               )}
               {restDots.map((o) => (
-                <span key={o.key} aria-hidden="true" className="h-2.5 w-2.5 rounded-full shadow-[inset_0_0_0_1px_rgba(52,50,47,0.14)]" style={swatchStyle(o.swatch)} />
+                <span key={o.key} role="link" tabIndex={0} title={o.label} aria-label={`Voir ${o.label}`} onClick={(e) => ouvre(e, o.href)} onKeyDown={(e) => { if (e.key === 'Enter') ouvre(e, o.href); }} className="h-2.5 w-2.5 cursor-pointer rounded-full shadow-[inset_0_0_0_1px_rgba(52,50,47,0.14)]" style={swatchStyle(o.swatch)} />
               ))}
             </div>
           </div>
