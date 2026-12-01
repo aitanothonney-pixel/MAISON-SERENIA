@@ -165,5 +165,5 @@ export const VIGNETTES: Record<number, (string | null)[]> = {
   ],
 };
 
-// Fiches dont la galerie ne montre que les photos du coloris affiché (l'image de garde reste sur les cartes)
-export const GALERIE_PAR_COULEUR: ReadonlySet<number> = new Set([130]);
+// Fiches dont la galerie ne montre que les photos de l'option affichée (coloris ou nombre de lumières)
+export const GALERIE_PAR_COULEUR: ReadonlySet<number> = new Set([129, 130]);

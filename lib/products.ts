@@ -926,6 +926,8 @@ const exactPriceProducts: Product[] = [
       '/catalog/lampe-suspendue-bois-led-ambiance.webp',
       '/catalog/lampe-suspendue-bois-led-schema.webp',
     ],
+    // Une option par photo : la fiche n'affiche que les photos de l'option choisie (1, 2, 3 ou 4 lumières)
+    imageColor: ['1 lumière', '1 lumière', '2 lumières', '2 lumières', '3 lumières', '3 lumières', '3 lumières', '4 lumières', '4 lumières', '4 lumières'],
     dimensions: 'Abat-jour Ø 17 cm · câble ajustable 150 cm · barre 60 à 100 cm selon le format',
     material: 'Bois, pierre naturelle & métal · LED 7W (3000K)',
     details: ['Style minimaliste & moderne', 'Bois, pierre naturelle et métal', 'Lumière chaude 3000K, câble ajustable', 'Format 1 à 4 lumières au choix'],

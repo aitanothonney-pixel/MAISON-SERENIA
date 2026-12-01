@@ -111,8 +111,10 @@ export function CollectionCard({ product, position }: { product: Product; positi
                   <div className={`relative aspect-square overflow-hidden border bg-[#F3EFE8] ${i === 0 ? 'border-black' : 'border-neutral-200'}`}>
                     <Image src={o.image} alt="" fill sizes="90px" className="object-cover" />
                   </div>
-                  <p className="mt-1.5 hidden min-h-[2.5em] line-clamp-2 text-[10.5px] leading-tight text-black md:block">{o.label}</p>
-                  <p className={`hidden text-[10.5px] leading-tight text-neutral-500 md:block ${variedPrices ? '' : 'invisible'}`}>
+                  <div className="mt-1.5 hidden min-h-[2.5em] md:block">
+                    <p className="line-clamp-2 text-[10.5px] leading-tight text-black">{o.label}</p>
+                  </div>
+                  <p className={`hidden min-h-[2.5em] text-[10.5px] leading-tight text-neutral-500 md:block ${variedPrices ? '' : 'invisible'}`}>
                     {formatPrice(o.price, cur)}
                   </p>
                 </li>
