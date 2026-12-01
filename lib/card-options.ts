@@ -36,7 +36,7 @@ const SWATCH_BY_LABEL: Record<string, [string, string]> = {
  * Les Bubble gardent une carte par coloris : pas de liste.
  */
 export function cardOptionsOf(product: Product): CardOption[] | null {
-  if (product.name.includes('Bubble')) return null;
+  if (product.name.includes('Bubble') || product.optionPhotos === false) return null;
 
   if (product.sizes && product.sizes.length > 1) {
     return product.sizes.map((s, i) => ({

@@ -22,6 +22,10 @@ describe('cardOptionsOf — options visibles sur les cartes de collection', () =
     expect(cardOptionsOf(byId(22))).toBeNull();
   });
 
+  it('lustre à globes : pas de vignettes par option, la carte garde les photos du produit', () => {
+    expect(cardOptionsOf(byId(134))).toBeNull();
+  });
+
   it('chaque option a une photo', () => {
     for (const p of products) {
       for (const o of cardOptionsOf(p) ?? []) {
