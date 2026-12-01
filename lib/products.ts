@@ -728,16 +728,33 @@ const exactPriceProducts: Product[] = [
     category: 'Décorations',
     price: 69,
     description: 'Lustre suspendu au style nordique chic, globes en verre soufflé et structure métal doré. Lumière chaude E27, câble ajustable jusqu\'à 150 cm. Du simple globe à la grande grappe 5 têtes — choisissez le format et le coloris qui subliment votre salon, salle à manger ou entrée.',
+    // Photos de chaque format : la fiche affiche celles du format choisi (voir GALERIE_PAR_COULEUR)
     images: [
+      '/catalog/lustre-globes-transparent-studio.webp',
+      '/catalog/lustre-globes-transparent-ambiance.webp',
+      '/catalog/lustre-globes-fume-studio.webp',
+      '/catalog/lustre-globes-fume-ambiance.webp',
+      '/catalog/lustre-globes-ambre-studio.webp',
+      '/catalog/lustre-globes-ambre-ambiance.webp',
+      '/catalog/lustre-globes-ambre-3-tetes-studio.webp',
+      '/catalog/lustre-globes-ambre-3-tetes-ambiance.webp',
+      '/catalog/lustre-globes-ambre-3-tetes-infographie.webp',
       '/catalog/lustre-globes-fume-3-tetes-studio.webp',
       '/catalog/lustre-globes-fume-3-tetes-ambiance.webp',
       '/catalog/lustre-globes-fume-3-tetes-infographie.webp',
+    ],
+    imageColor: [
+      'Transparent', 'Transparent',
+      'Smoky gray', 'Smoky gray',
+      'Amber', 'Amber',
+      'Amber · 3 têtes', 'Amber · 3 têtes', 'Amber · 3 têtes',
+      'Smoke gray · 3 têtes', 'Smoke gray · 3 têtes', 'Smoke gray · 3 têtes',
     ],
     dimensions: 'Câble ajustable jusqu\'à 150 cm · dimensions selon le format',
     material: 'Métal doré & verre soufflé · douille E27 (LED)',
     details: ['Style nordique chic', 'Globes en verre soufflé', 'Formats 1 à 5 têtes au choix', 'Coloris Amber, Smoke gray, Transparent'],
     sizeLabel: 'Modèle',
-    // Visuels de la fiche (modèle Smoke gray 3 têtes) : la galerie ne change pas selon le coloris
+    // Carte de collection : pastilles de couleur, sans photo par format
     optionPhotos: false,
     sizes: [
       { label: 'Transparent', price: 69 },

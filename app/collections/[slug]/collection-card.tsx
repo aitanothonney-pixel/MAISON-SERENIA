@@ -9,6 +9,7 @@ import { formatPrice, useCurrency } from '@/lib/currency';
 import { VIGNETTES } from '@/lib/vignettes';
 import { isSoldOut } from '@/lib/soldout';
 import { cardOptionsOf } from '@/lib/card-options';
+import { indicesGalerie } from '@/lib/galerie';
 
 // Sur la carte : 4 photos d'options, puis une pastille par coloris restant
 const THUMBS = 4;
@@ -31,7 +32,8 @@ export function CollectionCard({ product, position }: { product: Product; positi
   const promoPrice = isBubble ? nice99(Math.round(product.price * 0.7)) : product.price;
   // Canapés : vignettes 4:3 déjà recadrées sur le canapé, elles remplissent le cadre sans fond ajouté
   const vignettes = VIGNETTES[product.id]?.filter((v): v is string => v !== null);
-  const images = vignettes ?? product.images;
+  // Fiche par coloris : la carte montre les photos du premier format, pas toutes les photos de la fiche
+  const images = vignettes ?? indicesGalerie(product, product.sizes?.[0]?.label).map((i) => product.images[i]);
   const contain = !vignettes && (isBubble || product.imageFit === 'contain' || product.category === 'Décorations' || product.category === 'Été');
 
   // Toutes les options (tailles ou coloris) du produit : photo et prix de chacune, sur la carte

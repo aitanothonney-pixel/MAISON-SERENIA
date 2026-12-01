@@ -17,6 +17,7 @@ import { CartDrawer } from '@/components/ui/cart-drawer';
 import { formatPrice, useCurrency } from '@/lib/currency';
 import { VIGNETTES, GALERIE_PAR_COULEUR, FICHES_3_2 } from '@/lib/vignettes';
 import { swatchColors } from '@/lib/swatches';
+import { indicesGalerie } from '@/lib/galerie';
 import { isSoldOut } from '@/lib/soldout';
 import { WELCOME_CODE } from '@/components/ui/welcome-popup';
 
@@ -799,14 +800,6 @@ function CartToast({ show, productName }: { show: boolean; productName: string }
 
 // ─── Product Client ───────────────────────────────────────────────────────────
 
-// Photos affichées dans la galerie. Fiches « par coloris » (lustre) : uniquement les photos du coloris affiché,
-// l'image de garde reste sur les cartes. Les autres fiches gardent toutes leurs photos.
-function indicesGalerie(produit: (typeof products)[number], coloris: string | undefined): number[] {
-  const indices = produit.images.map((_, i) => i);
-  if (!GALERIE_PAR_COULEUR.has(produit.id)) return indices;
-  return indices.filter((i) => produit.imageColor?.[i] === coloris);
-}
-
 export default function ProductClient({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const product = products.find((p) => p.id === Number(id));
@@ -1169,7 +1162,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
   const cadreGalerie = format32 ? 'aspect-[3/2] border border-neutral-200' : 'aspect-[4/3]';
   const classeImage = format32 ? 'object-cover' : enContain ? 'object-contain p-2' : 'object-cover p-2';
   // Photo sans vignette (ambiance, schéma coté) sur la fiche par coloris : affichée entière, sans recadrage
-  const classePhoto = (i: number): string => (GALERIE_PAR_COULEUR.has(product.id) && !vignettesProduit?.[i] ? 'object-contain p-2' : classeImage);
+  const classePhoto = (i: number): string => (GALERIE_PAR_COULEUR.has(product.id) && !format32 && !vignettesProduit?.[i] ? 'object-contain p-2' : classeImage);
 
   return (
     <>
