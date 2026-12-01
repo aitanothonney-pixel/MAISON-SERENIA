@@ -7,7 +7,7 @@ export const BLACK_FRIDAY_PROMO = {
   label: 'Black Friday',
   /** Remise appliquée sur la collection Bubble (prix déjà calculés dans lib/products.ts). */
   bubbleDiscountLabel: '−30 %',
-  endsAt: null as string | null,
+  endsAt: '2026-12-31T23:59:00+01:00' as string | null,
 } as const;
 
 /** Timestamp de fin si la promotion a une date réelle encore à venir, sinon null. */

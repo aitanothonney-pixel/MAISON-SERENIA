@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { BLACK_FRIDAY_PROMO, promoEndTimestamp } from '../lib/promotions';
 
 describe('promotions — compte à rebours réel uniquement', () => {
-  it('aucune échéance affichée tant qu\'aucune date de fin réelle n\'est renseignée', () => {
-    expect(BLACK_FRIDAY_PROMO.endsAt).toBeNull();
+  it('porte la fin confirmée de la promotion : 31 décembre 2026, 23 h 59, heure suisse', () => {
+    expect(BLACK_FRIDAY_PROMO.endsAt).toBe('2026-12-31T23:59:00+01:00');
     expect(promoEndTimestamp(null, Date.parse('2026-11-17T10:00:00Z'))).toBeNull();
   });
 
