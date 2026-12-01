@@ -39,7 +39,9 @@ export function CollectionCard({ product, position }: { product: Product; positi
   const shown = options?.slice(0, THUMBS) ?? [];
   const rest = options?.slice(THUMBS) ?? [];
   const restDots = rest.filter((o) => o.swatch).slice(0, MAX_DOTS);
-  const prices = options?.map((o) => o.price) ?? [];
+  // Fiche sans vignettes par option (lustre à globes) : le prix de départ vient de ses formats
+  const priceSource: { price: number }[] = options ?? (product.optionPhotos === false ? product.sizes ?? [] : []);
+  const prices = priceSource.map((o) => o.price);
   const variedPrices = new Set(prices).size > 1;
   const fromPrice = variedPrices ? Math.min(...prices) : null;
 
