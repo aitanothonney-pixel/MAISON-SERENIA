@@ -733,7 +733,8 @@ const exactPriceProducts: Product[] = [
       '/catalog/x8s47Vjp.png',
       '/catalog/h1mN9czt.png',
       '/catalog/kgtDjtGv.png',
-      '/catalog/XfgB6Jk4.png',
+      '/catalog/lustre-globes-ambre-studio.webp',
+      '/catalog/lustre-globes-ambre-ambiance.webp',
       '/catalog/n8LLXf0p.png',
       '/catalog/KzG2Y6gz.png',
       '/catalog/sd00MJJV.png',
@@ -755,7 +756,7 @@ const exactPriceProducts: Product[] = [
     sizeLabel: 'Modèle',
     sizes: [
       { label: 'Smoky gray', price: 69, image: '/catalog/lustre-globes-fume-studio.webp' },
-      { label: 'Amber', price: 69, image: '/catalog/XfgB6Jk4.png' },
+      { label: 'Amber', price: 69, image: '/catalog/lustre-globes-ambre-studio.webp' },
       { label: 'Transparent', price: 69, image: '/catalog/n8LLXf0p.png' },
       { label: 'Amber · 3 têtes', price: 119, image: '/catalog/KzG2Y6gz.png' },
       { label: 'Smoke gray · 3 têtes', price: 119, image: '/catalog/sd00MJJV.png' },
