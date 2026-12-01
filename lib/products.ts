@@ -727,12 +727,12 @@ const exactPriceProducts: Product[] = [
     price: 69,
     description: 'Lustre suspendu au style nordique chic, globes en verre soufflé et structure métal doré. Lumière chaude E27, câble ajustable jusqu\'à 150 cm. Du simple globe à la grande grappe 5 têtes — choisissez le format et le coloris qui subliment votre salon, salle à manger ou entrée.',
     images: [
-      '/catalog/CK0QsWg4.png',
+      '/catalog/lustre-globes-fume-studio.webp',
+      '/catalog/lustre-globes-fume-ambiance.webp',
       '/catalog/s9sHbMW3.png',
       '/catalog/x8s47Vjp.png',
       '/catalog/h1mN9czt.png',
       '/catalog/kgtDjtGv.png',
-      '/catalog/3mqzRn5f.png',
       '/catalog/XfgB6Jk4.png',
       '/catalog/n8LLXf0p.png',
       '/catalog/KzG2Y6gz.png',
@@ -754,7 +754,7 @@ const exactPriceProducts: Product[] = [
     details: ['Style nordique chic', 'Globes en verre soufflé', 'Formats 1 à 5 têtes au choix', 'Coloris Amber, Smoke gray, Transparent'],
     sizeLabel: 'Modèle',
     sizes: [
-      { label: 'Smoky gray', price: 69, image: '/catalog/3mqzRn5f.png' },
+      { label: 'Smoky gray', price: 69, image: '/catalog/lustre-globes-fume-studio.webp' },
       { label: 'Amber', price: 69, image: '/catalog/XfgB6Jk4.png' },
       { label: 'Transparent', price: 69, image: '/catalog/n8LLXf0p.png' },
       { label: 'Amber · 3 têtes', price: 119, image: '/catalog/KzG2Y6gz.png' },
