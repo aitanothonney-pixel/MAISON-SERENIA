@@ -932,7 +932,8 @@ const exactPriceProducts: Product[] = [
     images: [
       '/catalog/lampe-suspendue-bois-led-1-lumiere.webp',
       '/catalog/lampe-suspendue-bois-led-1-lumiere-ambiance.webp',
-      '/catalog/043wbjX.png',
+      '/catalog/lampe-suspendue-bois-led-2-lumieres.webp',
+      '/catalog/lampe-suspendue-bois-led-2-lumieres-ambiance.webp',
       '/catalog/lampe-suspendue-bois-led-3-lumieres.webp',
       '/catalog/lampe-suspendue-bois-led-3-lumieres-ambiance.webp',
       '/catalog/lampe-suspendue-bois-led-3-lumieres-schema.webp',
@@ -945,7 +946,7 @@ const exactPriceProducts: Product[] = [
     details: ['Style minimaliste & moderne', 'Bois, pierre naturelle et métal', 'Lumière chaude 3000K, câble ajustable', 'Format 1 à 4 lumières au choix'],
     sizes: [
       { label: '1 lumière', price: 252, image: '/catalog/lampe-suspendue-bois-led-1-lumiere.webp', fiche: 'Lampe suspendue LED bois minimaliste 1 lumière' },
-      { label: '2 lumières', price: 315, image: '/catalog/043wbjX.png', fiche: 'Lampe suspendue LED bois minimaliste 2 lumières' },
+      { label: '2 lumières', price: 315, image: '/catalog/lampe-suspendue-bois-led-2-lumieres.webp', fiche: 'Lampe suspendue LED bois minimaliste 2 lumières' },
       { label: '3 lumières', price: 360, image: '/catalog/lampe-suspendue-bois-led-3-lumieres.webp', fiche: 'Lampe suspendue LED bois minimaliste 3 lumières' },
       { label: '4 lumières', price: 414, image: '/catalog/lampe-suspendue-bois-led-4-lumieres.webp', fiche: 'Lampe suspendue LED bois minimaliste 4 lumières' },
     ],
