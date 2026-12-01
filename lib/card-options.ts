@@ -1,0 +1,67 @@
+// Options affichées sur les cartes de collection : pour chaque produit, la liste de ses tailles
+// ou de ses coloris, avec la photo et le prix de chaque option.
+import { products, getVariantGroup, getVariantGroupKey, NON_COLLAPSING_GROUPS, type Product } from './products';
+
+export type CardOption = {
+  key: string;
+  label: string;
+  price: number;
+  image: string;
+  /** Une couleur (pastille pleine) ou deux (pastille coupée en deux). */
+  swatch?: string | [string, string];
+};
+
+// Couleurs des lustres rétro : elles ne sont pas stockées avec leurs tailles.
+const SWATCH_BY_LABEL: Record<string, [string, string]> = {
+  'Beige + Blanc': ['#E9DCC7', '#F6F2EB'],
+  'Rose + Blanc': ['#E3B5AE', '#F6F2EB'],
+  'Bordeaux + Blanc': ['#6B1F2A', '#F6F2EB'],
+  'Vert foncé + Blanc': ['#2F4A38', '#F6F2EB'],
+  'Beige + Vert thé': ['#E9DCC7', '#B9C9A0'],
+  'Rose + Vert thé': ['#E3B5AE', '#B9C9A0'],
+  'Bordeaux + Vert thé': ['#6B1F2A', '#B9C9A0'],
+  'Jaune + Orange': ['#E6C24A', '#E07A3F'],
+  'Bordeaux + Orange': ['#6B1F2A', '#E07A3F'],
+  'Vert foncé + Orange': ['#2F4A38', '#E07A3F'],
+  'Vert foncé + Vert thé': ['#2F4A38', '#B9C9A0'],
+  'Beige + Vert': ['#E9DCC7', '#468C2F'],
+  'Vert foncé + Vert': ['#2F4A38', '#468C2F'],
+  'Jaune + Vert': ['#E6C24A', '#468C2F'],
+};
+
+/**
+ * Options à montrer sur la carte d'un produit, ou null si la carte n'en a pas.
+ * - Tailles / coloris de la fiche (lampe 1 à 4 lumières, lustre vitrail 24 coloris…).
+ * - Coloris regroupés en une seule carte dans les listes (tables, luminaires à couleurs multiples).
+ * Les Bubble gardent une carte par coloris : pas de liste.
+ */
+export function cardOptionsOf(product: Product): CardOption[] | null {
+  if (product.name.includes('Bubble')) return null;
+
+  if (product.sizes && product.sizes.length > 1) {
+    return product.sizes.map((s, i) => ({
+      key: `${product.id}-${i}`,
+      label: s.label,
+      price: s.price,
+      image: s.image ?? product.images[0],
+      swatch: s.swatch ?? SWATCH_BY_LABEL[s.label],
+    }));
+  }
+
+  const key = getVariantGroupKey(product.id);
+  const group = getVariantGroup(product.id);
+  if (key && group && group.length > 1 && !NON_COLLAPSING_GROUPS.has(key)) {
+    return group.map((v) => {
+      const member = products.find((p) => p.id === v.productId);
+      return {
+        key: String(v.productId),
+        label: v.color,
+        price: member?.price ?? product.price,
+        image: member?.images[0] ?? product.images[0],
+        swatch: v.colorHex,
+      };
+    });
+  }
+
+  return null;
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -7,6 +8,18 @@ import { nice99, type Product } from '@/lib/products';
 import { formatPrice, useCurrency } from '@/lib/currency';
 import { VIGNETTES } from '@/lib/vignettes';
 import { isSoldOut } from '@/lib/soldout';
+import { cardOptionsOf } from '@/lib/card-options';
+
+// Sur la carte : 4 photos d'options, puis une pastille par coloris restant
+const THUMBS = 4;
+const MAX_DOTS = 24;
+
+function swatchStyle(sw?: string | [string, string]): CSSProperties | undefined {
+  if (!sw) return undefined;
+  return Array.isArray(sw)
+    ? { background: `linear-gradient(90deg, ${sw[0]} 50%, ${sw[1]} 50%)` }
+    : { background: sw };
+}
 
 // position : 'lcp' = première carte (préchargée), 'eager' = cartes visibles dès l'ouverture, undefined = lazy
 export function CollectionCard({ product, position }: { product: Product; position?: 'lcp' | 'eager' }) {
@@ -21,6 +34,15 @@ export function CollectionCard({ product, position }: { product: Product; positi
   const images = vignettes ?? product.images;
   const contain = !vignettes && (isBubble || product.imageFit === 'contain' || product.category === 'Décorations' || product.category === 'Été');
 
+  // Toutes les options (tailles ou coloris) du produit : photo et prix de chacune, sur la carte
+  const options = cardOptionsOf(product);
+  const shown = options?.slice(0, THUMBS) ?? [];
+  const rest = options?.slice(THUMBS) ?? [];
+  const restDots = rest.filter((o) => o.swatch).slice(0, MAX_DOTS);
+  const prices = options?.map((o) => o.price) ?? [];
+  const variedPrices = new Set(prices).size > 1;
+  const fromPrice = variedPrices ? Math.min(...prices) : null;
+
   const onScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
@@ -29,7 +51,7 @@ export function CollectionCard({ product, position }: { product: Product; positi
   };
 
   return (
-    <Link href={`/products/${product.id}`} className="group block border border-neutral-100 hover:border-neutral-300 hover:shadow-[0_14px_40px_rgba(0,0,0,0.09)] transition-all duration-500">
+    <Link href={`/products/${product.id}`} className="group flex h-full flex-col border border-neutral-100 hover:border-neutral-300 hover:shadow-[0_14px_40px_rgba(0,0,0,0.09)] transition-all duration-500">
       <div className="relative aspect-[4/3] overflow-hidden bg-white">
         {/* Carrousel défilable horizontalement */}
         <div
@@ -66,7 +88,7 @@ export function CollectionCard({ product, position }: { product: Product; positi
         )}
 
       </div>
-      <div className="p-4">
+      <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between mb-1">
           <p className="text-[10px] tracking-[0.25em] uppercase text-neutral-500">{product.category}</p>
         </div>
@@ -74,11 +96,41 @@ export function CollectionCard({ product, position }: { product: Product; positi
           {product.name}
         </h2>
         <div className="flex items-baseline gap-2 mt-1.5">
-          <span className="text-sm font-semibold text-black">{formatPrice(promoPrice, cur)}</span>
+          {fromPrice !== null && <span className="text-[11px] text-neutral-500">dès</span>}
+          <span className="text-sm font-semibold text-black">{formatPrice(fromPrice ?? promoPrice, cur)}</span>
           {isBubble && (
             <span className="text-xs text-neutral-500 line-through">{formatPrice(product.price, cur)}</span>
           )}
         </div>
+
+        {options && (
+          <div className="mt-auto pt-5">
+            <ul className="grid grid-cols-4 gap-2">
+              {shown.map((o, i) => (
+                <li key={o.key} className="min-w-0">
+                  <div className={`relative aspect-square overflow-hidden border bg-[#F3EFE8] ${i === 0 ? 'border-black' : 'border-neutral-200'}`}>
+                    <Image src={o.image} alt="" fill sizes="90px" className="object-cover" />
+                  </div>
+                  <p className="mt-1.5 hidden min-h-[2.5em] line-clamp-2 text-[10.5px] leading-tight text-black md:block">{o.label}</p>
+                  <p className={`hidden text-[10.5px] leading-tight text-neutral-500 md:block ${variedPrices ? '' : 'invisible'}`}>
+                    {formatPrice(o.price, cur)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            {/* Hauteur fixe : les vignettes restent sur la même ligne d'une carte à l'autre */}
+            <div className="mt-2.5 flex h-[44px] flex-wrap content-start items-center gap-x-1.5 gap-y-1.5 overflow-hidden">
+              {rest.length > 0 && (
+                <span className="mr-1 whitespace-nowrap text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                  + {rest.length} autres {restDots.length > 0 ? 'coloris' : 'options'}
+                </span>
+              )}
+              {restDots.map((o) => (
+                <span key={o.key} aria-hidden="true" className="h-2.5 w-2.5 rounded-full shadow-[inset_0_0_0_1px_rgba(52,50,47,0.14)]" style={swatchStyle(o.swatch)} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </Link>
   );

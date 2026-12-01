@@ -106,7 +106,7 @@ export const variantGroups: Record<string, ProductVariant[]> = {
 
 // Groupes qui gardent chaque couleur comme carte distincte dans les listes,
 // tout en proposant le sélecteur de couleur sur la fiche produit.
-const NON_COLLAPSING_GROUPS = new Set(['canape-l-nuage']);
+export const NON_COLLAPSING_GROUPS = new Set(['canape-l-nuage']);
 
 // Regroupe les variantes non-Bubble (ventilateur, bracelet, table) en une seule
 // carte dans les listes. Les produits Bubble restent affichés par couleur.
