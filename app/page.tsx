@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import { BLACK_FRIDAY_PROMO } from '@/lib/promotions';
+import { sansDescriptif } from '@/lib/descriptifs';
 import { SiteHeader, WishlistDrawer } from '@/components/ui/site-header';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -213,7 +214,7 @@ function ProductCard({ product }: { product: ProductPreview }) {
             <p className="text-[9px] tracking-[0.2em] uppercase text-neutral-500">{product.category}</p>
           </div>
           <h3 className="titre-produit text-black mb-1">{product.name}</h3>
-          <p className="text-neutral-500 text-[11px] mb-3 line-clamp-1">{product.description}</p>
+          {!sansDescriptif(product) && <p className="text-neutral-500 text-[11px] mb-3 line-clamp-1">{product.description}</p>}
           <div className="h-px bg-neutral-100 mb-3" />
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">

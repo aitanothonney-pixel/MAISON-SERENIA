@@ -10,6 +10,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { products, nice99, type Product } from './products';
+import { descriptionCourte, sansDescriptif } from './descriptifs';
 
 export type RoomKey =
   | 'salon' | 'chambre' | 'salle-a-manger' | 'bureau' | 'entree' | 'decoration' | 'autre';
@@ -74,7 +75,7 @@ const COLOR_WORDS = ['blanc', 'noir', 'gris', 'beige', 'marron', 'taupe', 'crèm
 export function productColors(p: Product): string[] {
   const set = new Set<string>();
   (p.imageColor || []).forEach((c) => c && set.add(c.toLowerCase().trim()));
-  const hay = `${p.name} ${p.description}`.toLowerCase();
+  const hay = `${p.name} ${descriptionCourte(p)}`.toLowerCase();
   COLOR_WORDS.forEach((c) => { if (hay.includes(c)) set.add(c); });
   return [...set];
 }
@@ -112,6 +113,8 @@ const STYLE_KEYWORDS: Record<string, string[]> = {
 };
 
 function dimensionCheck(p: Product, brief: InterieurBrief): { verdict: DimensionVerdict; text: string } {
+  // Luminaire sans descriptif : ses dimensions sont sur les schémas, le conseiller ne les invente pas
+  if (sansDescriptif(p)) return { verdict: 'unknown', text: 'Les dimensions de ce luminaire figurent sur ses photos : vérifiez-les avant achat.' };
   const d = parseDims(p.dimensions);
   const maxW = brief.dims?.maxWidth;
   const maxD = brief.dims?.maxDepth;
@@ -201,7 +204,7 @@ export function matchProducts(brief: InterieurBrief): MatchResult {
     .filter((p) => map.categories.includes(p.category))
     .map((p) => {
       const price = sellingChf(p);
-      const hay = `${p.name} ${p.description} ${p.material}`.toLowerCase();
+      const hay = `${p.name} ${descriptionCourte(p)} ${sansDescriptif(p) ? '' : p.material}`.toLowerCase();
       let score = 10;
       // Correspondance type de produit (intention / déco).
       // typeMatch = ce produit est-il VRAIMENT le bon type demandé ?
@@ -293,7 +296,7 @@ export function matchProducts(brief: InterieurBrief): MatchResult {
       name: x.p.name,
       category: x.p.category,
       priceChf: x.price,
-      dimensions: x.p.dimensions,
+      dimensions: sansDescriptif(x.p) ? 'voir les photos' : x.p.dimensions,
       images: x.p.images.slice(0, 1),
       colors: productColors(x.p),
       score: x.score,

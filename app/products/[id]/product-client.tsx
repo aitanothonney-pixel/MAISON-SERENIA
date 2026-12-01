@@ -18,6 +18,7 @@ import { formatPrice, useCurrency } from '@/lib/currency';
 import { VIGNETTES, GALERIE_PAR_COULEUR, FICHES_3_2 } from '@/lib/vignettes';
 import { swatchColors } from '@/lib/swatches';
 import { indicesGalerie, formatsDisponibles } from '@/lib/galerie';
+import { sansDescriptif } from '@/lib/descriptifs';
 import { isSoldOut } from '@/lib/soldout';
 import { WELCOME_CODE } from '@/components/ui/welcome-popup';
 
@@ -48,6 +49,34 @@ const bubbleComplement: Record<number, number> = {
   13: 6, 6: 13,   // bleu
   22: 8, 8: 22,   // rouge
 };
+
+// Engagements affichés sous le délai de livraison : uniquement ce que disent les pages Livraison, FAQ et Contact
+function EngagementsLivraison() {
+  const engagements = [
+    "Numéro de suivi par e-mail dès l'expédition",
+    'Annulation sans frais tant que la commande n’est pas expédiée',
+    '30 jours pour changer d’avis',
+    'Une question ? Réponse sous 48 h ouvrées',
+  ];
+  return (
+    <div className="mt-3 border border-[#e6dfd3] bg-[#faf8f4] px-4 py-3">
+      <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-[#6b6660]">Nos engagements</p>
+      <ul className="space-y-1.5 text-[13px] text-[#4d4842]">
+        {engagements.map((texte) => (
+          <li key={texte} className="flex items-start gap-2">
+            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-600" strokeWidth={2} />
+            <span>{texte}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2.5 text-[12px] text-[#6b6660]">
+        <Link href="/livraison" className="underline underline-offset-2 hover:text-black">Livraison &amp; délais</Link>
+        {' · '}
+        <Link href="/retours" className="underline underline-offset-2 hover:text-black">Retours</Link>
+      </p>
+    </div>
+  );
+}
 
 function dimensionGuideExtra(category: string) {
   if (category === 'Décorations') {
@@ -1039,7 +1068,8 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
       : product.name.includes('Bubble') && fichePdfNameLc.includes('canapé') ? 'Canapé Bubble'
       : undefined);
   // Lien vers public/docs/MAISON SERENIA DESCRIPTIF - <produit>.pdf (encodé : espaces, accents, apostrophes)
-  const fichePdfHref = fichePdfName
+  // Luminaires sans descriptif : pas de lien vers la fiche PDF (les schémas font foi)
+  const fichePdfHref = fichePdfName && !sansDescriptif(product)
     ? `/docs/${encodeURIComponent(`MAISON SERENIA DESCRIPTIF - ${fichePdfName}.pdf`)}`
     : undefined;
   const currentGroup = getVariantGroup(product.id);
@@ -1161,6 +1191,10 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
       ),
     },
   ];
+  // Luminaires sans descriptif : pas de « Détails du produit » ni d'entretien générique, seulement la livraison
+  const accordionsVisibles = sansDescriptif(product)
+    ? accordions.filter((a) => a.title === 'Livraison')
+    : accordions;
 
   // Galerie : les canapés à vignettes remplissent un cadre 4:3, comme les cartes ; les autres fiches gardent leur réglage
   const vignettesProduit = VIGNETTES[product.id];
@@ -1415,7 +1449,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
               <div className="mb-6">
                 <p className="pdp-kicker mb-3">{product.category}</p>
                 <h1 className="pdp-display mb-4 text-[34px] font-semibold leading-[1.02] tracking-[-0.03em] text-balance text-black md:text-[44px]">{product.name}</h1>
-                <p className="mb-5 text-[15px] leading-[1.6] text-[#4d4842]">{product.description}</p>
+                {!sansDescriptif(product) && <p className="mb-5 text-[15px] leading-[1.6] text-[#4d4842]">{product.description}</p>}
                 {/* Social Share */}
                 <div className="flex gap-3 items-center text-neutral-500 text-xs mt-2">
                   <button
@@ -1515,6 +1549,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                     <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" />
                     <span className="text-neutral-500">Livraison en 1 à 4 semaines</span>
                   </div>
+                  <EngagementsLivraison />
                 </div>
               )}
 
@@ -1544,20 +1579,23 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                       <span className="text-neutral-500">Livraison en 1 à 4 semaines</span>
                     </div>
                   )}
+                  {!isBubble && <EngagementsLivraison />}
                 </div>
               )}
 
-              {/* Caractéristiques */}
-              <div className="mb-8 border-t border-[#e6dfd3] text-sm">
-                <div className="flex items-center justify-between gap-6 border-b border-[#e6dfd3] py-3.5">
-                  <span className="shrink-0 text-[#6b6660]">Dimensions</span>
-                  <span className="text-right text-[#34322F]">{product.dimensions}</span>
+              {/* Caractéristiques (absentes des luminaires sans descriptif : les schémas font foi) */}
+              {!sansDescriptif(product) && (
+                <div className="mb-8 border-t border-[#e6dfd3] text-sm">
+                  <div className="flex items-center justify-between gap-6 border-b border-[#e6dfd3] py-3.5">
+                    <span className="shrink-0 text-[#6b6660]">Dimensions</span>
+                    <span className="text-right text-[#34322F]">{product.dimensions}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-6 border-b border-[#e6dfd3] py-3.5">
+                    <span className="shrink-0 text-[#6b6660]">Matière</span>
+                    <span className="text-right text-[#34322F]">{product.material}</span>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between gap-6 border-b border-[#e6dfd3] py-3.5">
-                  <span className="shrink-0 text-[#6b6660]">Matière</span>
-                  <span className="text-right text-[#34322F]">{product.material}</span>
-                </div>
-              </div>
+              )}
 
               {/* Boutons d'achat */}
               <div className="mb-4 space-y-2.5">
@@ -1672,7 +1710,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
 
               {/* Accordions */}
               <div className="divide-y divide-neutral-100">
-                {accordions.map((acc, i) => (
+                {accordionsVisibles.map((acc, i) => (
                   <div key={i}>
                     <button
                       className="w-full flex items-center justify-between py-4 text-sm font-semibold tracking-wide text-left"
@@ -1734,7 +1772,8 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
             </section>
           )}
 
-          {/* Guide des dimensions & tailles */}
+          {/* Guide des dimensions & tailles : absent des luminaires sans descriptif (les schémas font foi) */}
+          {!sansDescriptif(product) && (
           <section className="mt-16">
             <div className="bg-neutral-50 p-6 md:p-10">
               <h2 className="pdp-display mb-1 text-2xl font-semibold tracking-[-0.02em] text-black">Guide des dimensions &amp; tailles</h2>
@@ -1770,6 +1809,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
               </div>
             </div>
           </section>
+          )}
 
           {/* Questions fréquentes */}
           <section className="mt-16">

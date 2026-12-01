@@ -1,5 +1,6 @@
 import { products, getVariantGroup, getVariantGroupKey, nice99, type Product } from '@/lib/products';
 import { isSoldOut } from '@/lib/soldout';
+import { descriptionCourte, sansDescriptif } from '@/lib/descriptifs';
 
 // Flux produits Google Merchant Center (RSS 2.0 + espace de noms g:).
 // URL publique : https://maison-serenia.com/feed.xml
@@ -38,6 +39,8 @@ function sellingPrice(p: Product): number {
 }
 
 function description(p: Product): string {
+  // Luminaire sans descriptif : phrase neutre, sans caractéristique (les photos et schémas font foi)
+  if (sansDescriptif(p)) return descriptionCourte(p);
   const parts = [p.description];
   if (p.dimensions) parts.push(`Dimensions : ${p.dimensions}.`);
   if (p.material) parts.push(`Matière : ${p.material}.`);

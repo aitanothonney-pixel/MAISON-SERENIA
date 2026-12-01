@@ -1,6 +1,7 @@
 import { products, nice99 } from '@/lib/products';
 import { categoryToSlug } from '@/lib/collections';
 import { isSoldOut } from '@/lib/soldout';
+import { descriptionCourte, sansDescriptif } from '@/lib/descriptifs';
 import ProductClient from './product-client';
 import { productInter, productInterTight } from '@/lib/product-fonts';
 import { notFound } from 'next/navigation';
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const product = products.find(p => p.id === Number(id));
   // Produit retiré ou inconnu : page 404 du site, en noindex (titre « Page introuvable »).
   if (!product) notFound();
-  const desc = product.description.slice(0, 155);
+  const desc = descriptionCourte(product).slice(0, 155);
   return {
     title: `${product.name} | Maison Serenia`,
     description: desc,
@@ -52,9 +53,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         '@type': 'Product',
         name: product.name,
         image: product.images.map(toAbsolute),
-        description: product.description,
+        description: descriptionCourte(product),
         category: product.category,
-        material: product.material,
+        material: sansDescriptif(product) ? undefined : product.material,
         brand: { '@type': 'Brand', name: 'Maison Serenia' },
         offers: {
           '@type': 'Offer',
