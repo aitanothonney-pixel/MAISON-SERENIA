@@ -4,18 +4,18 @@ import { indicesGalerie } from '../lib/galerie';
 
 const byId = (id: number) => products.find((p) => p.id === id)!;
 
-describe('lampe suspendue 129 — chaque nombre de lumières affiche ses photos', () => {
+describe('lampe suspendue 129 — chaque nombre de lumières affiche ses trois photos', () => {
   const p = byId(129);
 
   it('une étiquette par photo', () => {
     expect(p.imageColor?.length).toBe(p.images.length);
   });
 
-  it('1, 3 et 4 lumières : trois photos ; 2 lumières : deux photos, le schéma est en attente', () => {
+  it('1, 2, 3 et 4 lumières : trois photos chacune', () => {
     expect(indicesGalerie(p, '1 lumière')).toEqual([0, 1, 2]);
-    expect(indicesGalerie(p, '2 lumières')).toEqual([3, 4]);
-    expect(indicesGalerie(p, '3 lumières')).toEqual([5, 6, 7]);
-    expect(indicesGalerie(p, '4 lumières')).toEqual([8, 9, 10]);
+    expect(indicesGalerie(p, '2 lumières')).toEqual([3, 4, 5]);
+    expect(indicesGalerie(p, '3 lumières')).toEqual([6, 7, 8]);
+    expect(indicesGalerie(p, '4 lumières')).toEqual([9, 10, 11]);
   });
 });
 
