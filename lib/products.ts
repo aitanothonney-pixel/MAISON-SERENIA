@@ -930,7 +930,8 @@ const exactPriceProducts: Product[] = [
     price: 252, // affiché 279,99 CHF (1 lumière) après majoration et arrondi (applyUplift / nice99)
     description: 'Lampe suspendue LED au style minimaliste et moderne, en bois, pierre naturelle et métal. Lumière chaude (3000K) tamisée, câble ajustable jusqu\'à 150 cm. Parfaite pour une salle à manger, une chambre ou un chevet. Choisissez le nombre de lumières selon votre espace.',
     images: [
-      '/catalog/fzNJVGfp.png',
+      '/catalog/lampe-suspendue-bois-led-1-lumiere.webp',
+      '/catalog/lampe-suspendue-bois-led-1-lumiere-ambiance.webp',
       '/catalog/043wbjX.png',
       '/catalog/TDN75jVV.png',
       '/catalog/lampe-suspendue-bois-led-4-lumieres.webp',
@@ -941,7 +942,7 @@ const exactPriceProducts: Product[] = [
     material: 'Bois, pierre naturelle & métal · LED 7W (3000K)',
     details: ['Style minimaliste & moderne', 'Bois, pierre naturelle et métal', 'Lumière chaude 3000K, câble ajustable', 'Format 1 à 4 lumières au choix'],
     sizes: [
-      { label: '1 lumière', price: 252, image: '/catalog/fzNJVGfp.png', fiche: 'Lampe suspendue LED bois minimaliste 1 lumière' },
+      { label: '1 lumière', price: 252, image: '/catalog/lampe-suspendue-bois-led-1-lumiere.webp', fiche: 'Lampe suspendue LED bois minimaliste 1 lumière' },
       { label: '2 lumières', price: 315, image: '/catalog/043wbjX.png', fiche: 'Lampe suspendue LED bois minimaliste 2 lumières' },
       { label: '3 lumières', price: 360, image: '/catalog/TDN75jVV.png', fiche: 'Lampe suspendue LED bois minimaliste 3 lumières' },
       { label: '4 lumières', price: 414, image: '/catalog/lampe-suspendue-bois-led-4-lumieres.webp', fiche: 'Lampe suspendue LED bois minimaliste 4 lumières' },
