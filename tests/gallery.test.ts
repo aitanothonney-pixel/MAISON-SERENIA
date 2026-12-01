@@ -40,16 +40,18 @@ describe('lustre à globes 134 — chaque format affiche ses propres photos', ()
     expect(p.imageColor?.length).toBe(p.images.length);
   });
 
-  it('les cinq modèles avec photos affichent les leurs, trois photos chacun', () => {
+  it('les modèles avec photos affichent les leurs', () => {
     expect(indicesGalerie(p, 'Transparent')).toEqual([0, 1, 2]);
     expect(indicesGalerie(p, 'Smoky gray')).toEqual([3, 4, 5]);
     expect(indicesGalerie(p, 'Amber')).toEqual([6, 7, 8]);
     expect(indicesGalerie(p, 'Amber · 3 têtes')).toEqual([9, 10, 11]);
     expect(indicesGalerie(p, 'Smoke gray · 3 têtes')).toEqual([12, 13, 14]);
+    // Transparent · 3 têtes : studio et ambiance ; son schéma coté reste à fournir
+    expect(indicesGalerie(p, 'Transparent · 3 têtes')).toEqual([15, 16]);
   });
 
   it('un format sans photo n\'affiche la photo d\'aucun autre modèle', () => {
-    for (const label of ['Transparent · 3 têtes', 'Amber · 5 têtes', 'Smoke gray · 5 têtes', 'Combinaison']) {
+    for (const label of ['Amber · 5 têtes', 'Smoke gray · 5 têtes', 'Transparent · Barre 3 (Long)', 'Combinaison']) {
       expect(indicesGalerie(p, label), label).toEqual([]);
     }
   });
