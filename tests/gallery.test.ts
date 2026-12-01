@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { products } from '../lib/products';
-import { indicesGalerie } from '../lib/galerie';
+import { indicesGalerie, formatsDisponibles } from '../lib/galerie';
 
 const byId = (id: number) => products.find((p) => p.id === id)!;
 
@@ -16,6 +16,25 @@ describe('lampe suspendue 129 — chaque nombre de lumières affiche ses trois p
     expect(indicesGalerie(p, '2 lumières')).toEqual([3, 4, 5]);
     expect(indicesGalerie(p, '3 lumières')).toEqual([6, 7, 8]);
     expect(indicesGalerie(p, '4 lumières')).toEqual([9, 10, 11]);
+  });
+});
+
+describe('formats proposés à la vente', () => {
+  it('lustre à globes : seulement les formats qui ont des photos', () => {
+    expect(formatsDisponibles(byId(134)).map((s) => s.label)).toEqual([
+      'Transparent',
+      'Smoky gray',
+      'Amber',
+      'Amber · 3 têtes',
+      'Smoke gray · 3 têtes',
+      'Transparent · 3 têtes',
+      'Amber · Barre 3 (Long)',
+    ]);
+  });
+
+  it('lampe 129 et lustre rétro 130 : tous les formats sont proposés', () => {
+    expect(formatsDisponibles(byId(129))).toHaveLength(4);
+    expect(formatsDisponibles(byId(130))).toHaveLength(14);
   });
 });
 

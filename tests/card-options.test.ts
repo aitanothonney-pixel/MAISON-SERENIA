@@ -29,7 +29,7 @@ describe('cardOptionsOf — options visibles sur les cartes de collection', () =
 
   it('lustre à globes : une pastille par format, et sa photo quand le format en a une', () => {
     const options = cardOptionsOf(byId(134));
-    expect(options?.length).toBe(16);
+    expect(options?.length).toBe(7);
     expect(options?.[0].label).toBe('Transparent');
     expect(options?.filter((o) => o.image).map((o) => o.label)).toEqual([
       'Transparent',
@@ -40,8 +40,7 @@ describe('cardOptionsOf — options visibles sur les cartes de collection', () =
       'Transparent · 3 têtes',
       'Amber · Barre 3 (Long)',
     ]);
-    // « Combinaison » mêle les coloris : pas de pastille unique
-    expect(options?.filter((o) => o.swatch).length).toBe(15);
+    expect(options?.filter((o) => o.swatch).length).toBe(7);
   });
 
   it('chaque option a une photo, sauf sur les fiches sans photo par défaut', () => {

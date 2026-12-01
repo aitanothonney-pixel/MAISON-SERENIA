@@ -17,7 +17,7 @@ import { CartDrawer } from '@/components/ui/cart-drawer';
 import { formatPrice, useCurrency } from '@/lib/currency';
 import { VIGNETTES, GALERIE_PAR_COULEUR, FICHES_3_2 } from '@/lib/vignettes';
 import { swatchColors } from '@/lib/swatches';
-import { indicesGalerie } from '@/lib/galerie';
+import { indicesGalerie, formatsDisponibles } from '@/lib/galerie';
 import { isSoldOut } from '@/lib/soldout';
 import { WELCOME_CODE } from '@/components/ui/welcome-popup';
 
@@ -850,15 +850,16 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
   // Taille par défaut = la plus petite (première) si le produit propose des tailles
   useEffect(() => {
     // Taille par défaut dérivée du produit (prop) — motif légitime.
+    const premier = product ? formatsDisponibles(product)[0] : undefined;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (product?.sizes?.length) setSelectedSize(product.sizes[0].label);
+    if (premier) setSelectedSize(premier.label);
   }, [product]);
 
   // Lien depuis une carte de collection (?format=…) : le format choisi est présélectionné, avec ses photos
   useEffect(() => {
     if (!product?.sizes) return;
     const format = new URLSearchParams(window.location.search).get('format');
-    const choisi = product.sizes.find((s) => s.label === format);
+    const choisi = formatsDisponibles(product).find((s) => s.label === format);
     if (!choisi) return;
     // Format demandé par l'adresse : présélection au montage, motif légitime.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -1478,7 +1479,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                     {product.sizeLabel ?? 'Taille'} — <span className="text-black font-medium">{selectedSize}</span>
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {product.sizes.map((s) => (
+                    {formatsDisponibles(product).map((s) => (
                       <button
                         key={s.label}
                         onClick={() => {

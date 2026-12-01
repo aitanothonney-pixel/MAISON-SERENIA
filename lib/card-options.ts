@@ -2,7 +2,7 @@
 // ou de ses coloris, avec la photo (ou la pastille), le prix et la fiche de chaque option.
 import { products, getVariantGroup, getVariantGroupKey, NON_COLLAPSING_GROUPS, type Product } from './products';
 import { swatchColors } from './swatches';
-import { indicesGalerie } from './galerie';
+import { indicesGalerie, formatsDisponibles } from './galerie';
 
 export type CardOption = {
   key: string;
@@ -56,8 +56,9 @@ export function cardOptionsOf(product: Product): CardOption[] | null {
   if (product.name.includes('Bubble')) return null;
 
   if (product.optionPhotos === false) {
-    if (!product.sizes || product.sizes.length < 2) return null;
-    return product.sizes.map((s, i) => ({
+    const formats = formatsDisponibles(product);
+    if (formats.length < 2) return null;
+    return formats.map((s, i) => ({
       key: `${product.id}-${i}`,
       label: s.label,
       price: s.price,
