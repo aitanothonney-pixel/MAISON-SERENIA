@@ -731,6 +731,7 @@ const exactPriceProducts: Product[] = [
     images: [
       '/catalog/lustre-globes-ambre-3-tetes-studio.webp',
       '/catalog/lustre-globes-ambre-3-tetes-ambiance.webp',
+      '/catalog/lustre-globes-ambre-3-tetes-infographie.webp',
     ],
     dimensions: 'Câble ajustable jusqu\'à 150 cm · dimensions selon le format',
     material: 'Métal doré & verre soufflé · douille E27 (LED)',

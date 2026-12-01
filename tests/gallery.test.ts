@@ -15,3 +15,11 @@ describe('galerie par option — la fiche ne montre que les photos de l\'option 
     });
   }
 });
+
+describe('lustre à globes — la galerie montre les 3 visuels de la fiche, quel que soit le choix', () => {
+  it('studio, ambiance et schéma coté, sans photo par option', () => {
+    const p = products.find((x) => x.id === 134)!;
+    expect(p.images).toHaveLength(3);
+    expect(p.optionPhotos).toBe(false);
+  });
+});

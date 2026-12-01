@@ -39,9 +39,7 @@ export function CollectionCard({ product, position }: { product: Product; positi
   const shown = options?.slice(0, THUMBS) ?? [];
   const rest = options?.slice(THUMBS) ?? [];
   const restDots = rest.filter((o) => o.swatch).slice(0, MAX_DOTS);
-  // Fiche sans vignettes par option (lustre à globes) : le prix de départ vient de ses formats
-  const priceSource: { price: number }[] = options ?? (product.optionPhotos === false ? product.sizes ?? [] : []);
-  const prices = priceSource.map((o) => o.price);
+  const prices = options?.map((o) => o.price) ?? [];
   const variedPrices = new Set(prices).size > 1;
   const fromPrice = variedPrices ? Math.min(...prices) : null;
 
@@ -111,7 +109,7 @@ export function CollectionCard({ product, position }: { product: Product; positi
               {shown.map((o, i) => (
                 <li key={o.key} className="min-w-0">
                   <div className={`relative aspect-square overflow-hidden border bg-[#F3EFE8] ${i === 0 ? 'border-black' : 'border-neutral-200'}`}>
-                    <Image src={o.image} alt="" fill sizes="90px" className="object-cover" />
+                    {o.image ? <Image src={o.image} alt="" fill sizes="90px" className="object-cover" /> : <span aria-hidden="true" className="absolute inset-0" style={swatchStyle(o.swatch)} />}
                   </div>
                   <div className="mt-1.5 hidden min-h-[2.5em] md:block">
                     <p className="line-clamp-2 text-[10.5px] leading-tight text-black">{o.label}</p>

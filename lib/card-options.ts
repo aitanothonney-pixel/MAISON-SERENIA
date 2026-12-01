@@ -1,12 +1,14 @@
 // Options affichées sur les cartes de collection : pour chaque produit, la liste de ses tailles
-// ou de ses coloris, avec la photo et le prix de chaque option.
+// ou de ses coloris, avec la photo (ou la pastille) et le prix de chaque option.
 import { products, getVariantGroup, getVariantGroupKey, NON_COLLAPSING_GROUPS, type Product } from './products';
+import { swatchColors } from './swatches';
 
 export type CardOption = {
   key: string;
   label: string;
   price: number;
-  image: string;
+  /** Photo de l'option. Absente quand la fiche n'a pas de photo par option : la carte montre alors une pastille. */
+  image?: string;
   /** Une couleur (pastille pleine) ou deux (pastille coupée en deux). */
   swatch?: string | [string, string];
 };
@@ -31,12 +33,23 @@ const SWATCH_BY_LABEL: Record<string, [string, string]> = {
 
 /**
  * Options à montrer sur la carte d'un produit, ou null si la carte n'en a pas.
- * - Tailles / coloris de la fiche (lampe 1 à 4 lumières, lustre vitrail 24 coloris…).
+ * - Tailles / coloris de la fiche avec photo (lampe 1 à 4 lumières, lustre vitrail 24 coloris…).
+ * - Fiche sans photo par option (lustre à globes) : une pastille par format.
  * - Coloris regroupés en une seule carte dans les listes (tables, luminaires à couleurs multiples).
  * Les Bubble gardent une carte par coloris : pas de liste.
  */
 export function cardOptionsOf(product: Product): CardOption[] | null {
-  if (product.name.includes('Bubble') || product.optionPhotos === false) return null;
+  if (product.name.includes('Bubble')) return null;
+
+  if (product.optionPhotos === false) {
+    if (!product.sizes || product.sizes.length < 2) return null;
+    return product.sizes.map((s, i) => ({
+      key: `${product.id}-${i}`,
+      label: s.label,
+      price: s.price,
+      swatch: s.swatch ?? swatchColors(s.label) ?? undefined,
+    }));
+  }
 
   if (product.sizes && product.sizes.length > 1) {
     return product.sizes.map((s, i) => ({

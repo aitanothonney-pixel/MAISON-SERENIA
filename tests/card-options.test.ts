@@ -22,12 +22,18 @@ describe('cardOptionsOf — options visibles sur les cartes de collection', () =
     expect(cardOptionsOf(byId(22))).toBeNull();
   });
 
-  it('lustre à globes : pas de vignettes par option, la carte garde les photos du produit', () => {
-    expect(cardOptionsOf(byId(134))).toBeNull();
+  it('lustre à globes : une pastille par format, sans vignette photo', () => {
+    const options = cardOptionsOf(byId(134));
+    expect(options?.length).toBe(16);
+    expect(options?.[0].label).toBe('Transparent');
+    expect(options?.some((o) => o.image)).toBe(false);
+    // « Combinaison » mêle les coloris : pas de pastille unique
+    expect(options?.filter((o) => o.swatch).length).toBe(15);
   });
 
-  it('chaque option a une photo', () => {
+  it('chaque option a une photo, sauf sur les fiches sans photo par option', () => {
     for (const p of products) {
+      if (p.optionPhotos === false) continue;
       for (const o of cardOptionsOf(p) ?? []) {
         expect(o.image, `${p.name} · ${o.label}`).toBeTruthy();
       }

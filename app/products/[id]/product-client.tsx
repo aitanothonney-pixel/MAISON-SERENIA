@@ -15,7 +15,8 @@ import { trackViewItem, trackBeginCheckout } from '@/lib/analytics';
 import { Logo } from '@/components/ui/logo';
 import { CartDrawer } from '@/components/ui/cart-drawer';
 import { formatPrice, useCurrency } from '@/lib/currency';
-import { VIGNETTES, GALERIE_PAR_COULEUR } from '@/lib/vignettes';
+import { VIGNETTES, GALERIE_PAR_COULEUR, FICHES_3_2 } from '@/lib/vignettes';
+import { swatchColors } from '@/lib/swatches';
 import { isSoldOut } from '@/lib/soldout';
 import { WELCOME_CODE } from '@/components/ui/welcome-popup';
 
@@ -38,34 +39,6 @@ function rangeOfName(name: string): string | null {
   if (n.includes('buffet')) return 'Buffets';
   if (n.includes('étagère') || n.includes('etagere') || n.includes('rangement') || n.includes('support de livres') || n.includes('serre-livre') || n.includes('porte-revues')) return 'Rangements';
   return null;
-}
-
-// Couleur (hex) devinée à partir d'un mot de couleur français
-const COLOR_HEX: [string, string][] = [
-  ['vert foncé', '#3a5a40'], ['vert thé', '#b7c4a0'], ['vert', '#6a8f5f'],
-  ['bordeaux', '#6b1f2a'], ['rouge', '#b3222f'], ['rose', '#e8a9b6'],
-  ['beige', '#d8c8a8'], ['blanc', '#F6F2EB'], ['jaune', '#e6c24a'],
-  ['orange', '#d97b34'], ['noir', '#34322F'], ['gris', '#9e9e9e'], ['brun', '#6b4a30'],
-  // Couleurs en anglais (labels de certains produits)
-  ['brown', '#6b4a30'], ['pink', '#e8a9b6'], ['white', '#F6F2EB'], ['green', '#6a8f5f'],
-  ['amber', '#d9a15a'], ['smoky', '#6e6e6e'], ['smoke', '#6e6e6e'], ['transparent', '#dfe6ea'],
-];
-function hexForWord(word: string): string | null {
-  const w = word.trim().toLowerCase();
-  for (const [name, hex] of COLOR_HEX) if (w.includes(name)) return hex;
-  return null;
-}
-// Deux hex à partir d'un libellé « X + Y » (pour une pastille bi-ton)
-function swatchColors(label: string): [string, string] | null {
-  const parts = label.split('+').map((p) => p.trim());
-  if (parts.length < 2) {
-    const single = hexForWord(label);
-    return single ? [single, single] : null;
-  }
-  const a = hexForWord(parts[0]);
-  const b = hexForWord(parts[1]);
-  if (!a && !b) return null;
-  return [a ?? b!, b ?? a!];
 }
 
 // Canapé Bubble ↔ Fauteuil Bubble de même couleur
@@ -1191,7 +1164,10 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
   const galerie = indicesGalerie(product, coloriAffiche);
   const indexPrincipal = galerie.includes(selectedImage) ? selectedImage : (galerie[0] ?? selectedImage);
   const enContain = !vignettesProduit && (product.name.includes('Bubble') || product.category === 'Décorations' || product.imageFit === 'contain');
-  const classeImage = enContain ? 'object-contain p-2' : 'object-cover p-2';
+  // Fiche au format 3:2 : le cadre suit ce format et la photo le remplit, sans marge
+  const format32 = FICHES_3_2.has(product.id);
+  const cadreGalerie = format32 ? 'aspect-[3/2] border border-neutral-200' : 'aspect-[4/3]';
+  const classeImage = format32 ? 'object-cover' : enContain ? 'object-contain p-2' : 'object-cover p-2';
   // Photo sans vignette (ambiance, schéma coté) sur la fiche par coloris : affichée entière, sans recadrage
   const classePhoto = (i: number): string => (GALERIE_PAR_COULEUR.has(product.id) && !vignettesProduit?.[i] ? 'object-contain p-2' : classeImage);
 
@@ -1289,7 +1265,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
             {/* Image Gallery */}
             <div className="space-y-2.5">
 {/* Grande photo et grille des autres vues (mise en page V2, toutes les fiches) */}
-              <div className="group relative aspect-[4/3] overflow-hidden bg-[#F6F2EB]" onDoubleClick={(e) => openLightbox(e.currentTarget)}>
+              <div className={`group relative ${cadreGalerie} overflow-hidden bg-[#F6F2EB]`} onDoubleClick={(e) => openLightbox(e.currentTarget)}>
                 <Image
                   src={imageAffichee(indexPrincipal)}
                   alt={product.name}
@@ -1315,7 +1291,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                       type="button"
                       onClick={(e) => cliquerVignette(i, e.currentTarget, e.timeStamp)}
                       aria-label={`Agrandir la photo ${i + 1}`}
-                      className="relative aspect-[4/3] overflow-hidden bg-[#F6F2EB]"
+                      className={`relative ${cadreGalerie} overflow-hidden bg-[#F6F2EB]`}
                     >
                       <Image src={imageAffichee(i)} alt={`${product.name} vue ${i + 1}`} fill sizes="(max-width: 640px) 50vw, 25vw" className={classePhoto(i)} />
                     </button>
