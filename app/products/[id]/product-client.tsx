@@ -1816,9 +1816,9 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <Link href={`/products/${p.id}`}>
-                        <div className={`relative aspect-square overflow-hidden rounded-xl bg-white mb-3 border border-neutral-100 ${p.name.includes('Bubble') || p.category === 'Décorations' || p.imageFit === 'contain' ? 'p-4' : ''}`}>
+                        <div className={`relative aspect-square overflow-hidden rounded-xl bg-white mb-3 border border-neutral-100 ${p.name.includes('Bubble') || p.imageFit === 'contain' ? 'p-4' : ''}`}>
                           <Image src={p.images[0]} alt={p.name} width={400} height={400}
-                            className={`w-full h-full ${p.name.includes('Bubble') || p.category === 'Décorations' || p.imageFit === 'contain' ? 'object-contain' : 'object-cover'}`} />
+                            className={`w-full h-full ${p.name.includes('Bubble') || p.imageFit === 'contain' ? 'object-contain' : 'object-cover'}`} />
                           {pIsBubble && (
                             <span className="absolute top-2 left-2 text-white text-[9px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-full bg-black">−30%</span>
                           )}
@@ -1869,10 +1869,10 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <Link href={`/products/${p.id}`}>
-                        <div className={`relative aspect-square overflow-hidden rounded-xl bg-white mb-3 border border-neutral-100 ${p.name.includes('Bubble') || p.category === 'Décorations' || p.imageFit === 'contain' ? 'p-4' : ''}`}>
+                        <div className={`relative aspect-square overflow-hidden rounded-xl bg-white mb-3 border border-neutral-100 ${p.name.includes('Bubble') || p.imageFit === 'contain' ? 'p-4' : ''}`}>
                           <Image src={p.images[0]} alt={p.name} width={400} height={400}
                             style={[7, 9, 12].includes(p.id) ? { transform: 'scale(1.3)', transformOrigin: 'center center' } : undefined}
-                            className={`w-full h-full ${p.name.includes('Bubble') || p.category === 'Décorations' || p.imageFit === 'contain' ? 'object-contain' : 'object-cover'}`} />
+                            className={`w-full h-full ${p.name.includes('Bubble') || p.imageFit === 'contain' ? 'object-contain' : 'object-cover'}`} />
                           {pIsBubble && (
                             <span className="absolute top-2 left-2 text-white text-[9px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-full bg-black">−30%</span>
                           )}

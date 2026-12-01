@@ -22,16 +22,23 @@ describe('cardOptionsOf — options visibles sur les cartes de collection', () =
     expect(cardOptionsOf(byId(22))).toBeNull();
   });
 
-  it('lustre à globes : une pastille par format, sans vignette photo', () => {
+  it('lustre à globes : une pastille par format, et sa photo quand le format en a une', () => {
     const options = cardOptionsOf(byId(134));
     expect(options?.length).toBe(16);
     expect(options?.[0].label).toBe('Transparent');
-    expect(options?.some((o) => o.image)).toBe(false);
+    expect(options?.filter((o) => o.image).map((o) => o.label)).toEqual([
+      'Transparent',
+      'Smoky gray',
+      'Amber',
+      'Amber · 3 têtes',
+      'Smoke gray · 3 têtes',
+      'Transparent · 3 têtes',
+    ]);
     // « Combinaison » mêle les coloris : pas de pastille unique
     expect(options?.filter((o) => o.swatch).length).toBe(15);
   });
 
-  it('chaque option a une photo, sauf sur les fiches sans photo par option', () => {
+  it('chaque option a une photo, sauf sur les fiches sans photo par défaut', () => {
     for (const p of products) {
       if (p.optionPhotos === false) continue;
       for (const o of cardOptionsOf(p) ?? []) {

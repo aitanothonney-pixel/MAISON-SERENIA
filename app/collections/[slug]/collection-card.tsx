@@ -22,6 +22,9 @@ function swatchStyle(sw?: string | [string, string]): CSSProperties | undefined 
     : { background: sw };
 }
 
+// Un mot long (« Transparent ») peut être coupé par un tiret quand la case de l'option est trop étroite
+const coupeMotsLongs = (texte: string) => texte.replace(/[A-Za-zÀ-ÿ]{9,}/g, (mot) => `${mot.slice(0, 5)}­${mot.slice(5)}`);
+
 // position : 'lcp' = première carte (préchargée), 'eager' = cartes visibles dès l'ouverture, undefined = lazy
 export function CollectionCard({ product, position }: { product: Product; position?: 'lcp' | 'eager' }) {
   const cur = useCurrency();
@@ -34,7 +37,7 @@ export function CollectionCard({ product, position }: { product: Product; positi
   const vignettes = VIGNETTES[product.id]?.filter((v): v is string => v !== null);
   // Fiche par coloris : la carte montre les photos du premier format, pas toutes les photos de la fiche
   const images = vignettes ?? indicesGalerie(product, product.sizes?.[0]?.label).map((i) => product.images[i]);
-  const contain = !vignettes && (isBubble || product.imageFit === 'contain' || product.category === 'Décorations' || product.category === 'Été');
+  const contain = !vignettes && (isBubble || product.imageFit === 'contain' || product.category === 'Été');
 
   // Toutes les options (tailles ou coloris) du produit : photo et prix de chacune, sur la carte
   const options = cardOptionsOf(product);
@@ -53,7 +56,7 @@ export function CollectionCard({ product, position }: { product: Product; positi
   };
 
   return (
-    <Link href={`/products/${product.id}`} className="group flex h-full flex-col border border-neutral-100 hover:border-neutral-300 hover:shadow-[0_14px_40px_rgba(0,0,0,0.09)] transition-all duration-500">
+    <Link href={`/products/${product.id}`} className="group flex h-full flex-col border border-neutral-200 hover:border-neutral-400 hover:shadow-[0_14px_40px_rgba(0,0,0,0.09)] transition-all duration-500">
       <div className="relative aspect-[4/3] overflow-hidden bg-white">
         {/* Carrousel défilable horizontalement */}
         <div
@@ -114,7 +117,7 @@ export function CollectionCard({ product, position }: { product: Product; positi
                     {o.image ? <Image src={o.image} alt="" fill sizes="90px" className="object-cover" /> : <span aria-hidden="true" className="absolute inset-0" style={swatchStyle(o.swatch)} />}
                   </div>
                   <div className="mt-1.5 hidden min-h-[2.5em] md:block">
-                    <p className="line-clamp-2 text-[10.5px] leading-tight text-black">{o.label}</p>
+                    <p className="line-clamp-2 text-[10.5px] leading-tight text-black">{coupeMotsLongs(o.label)}</p>
                   </div>
                   <p className={`hidden min-h-[2.5em] text-[10.5px] leading-tight text-neutral-500 md:block ${variedPrices ? '' : 'invisible'}`}>
                     {formatPrice(o.price, cur)}

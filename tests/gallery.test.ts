@@ -46,8 +46,8 @@ describe('lustre à globes 134 — chaque format affiche ses propres photos', ()
     expect(indicesGalerie(p, 'Amber')).toEqual([6, 7, 8]);
     expect(indicesGalerie(p, 'Amber · 3 têtes')).toEqual([9, 10, 11]);
     expect(indicesGalerie(p, 'Smoke gray · 3 têtes')).toEqual([12, 13, 14]);
-    // Transparent · 3 têtes : studio et ambiance ; son schéma coté reste à fournir
-    expect(indicesGalerie(p, 'Transparent · 3 têtes')).toEqual([15, 16]);
+    // Transparent · 3 têtes : studio, ambiance, puis l'infographie « Amber – 3 heads » fournie avec eux (à remplacer)
+    expect(indicesGalerie(p, 'Transparent · 3 têtes')).toEqual([15, 16, 17]);
   });
 
   it('un format sans photo n\'affiche la photo d\'aucun autre modèle', () => {

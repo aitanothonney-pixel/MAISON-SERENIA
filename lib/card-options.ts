@@ -2,12 +2,13 @@
 // ou de ses coloris, avec la photo (ou la pastille) et le prix de chaque option.
 import { products, getVariantGroup, getVariantGroupKey, NON_COLLAPSING_GROUPS, type Product } from './products';
 import { swatchColors } from './swatches';
+import { indicesGalerie } from './galerie';
 
 export type CardOption = {
   key: string;
   label: string;
   price: number;
-  /** Photo de l'option. Absente quand la fiche n'a pas de photo par option : la carte montre alors une pastille. */
+  /** Photo de l'option : sa première photo de fiche. Absente si le format n'a pas de photo : la carte montre une pastille. */
   image?: string;
   /** Une couleur (pastille pleine) ou deux (pastille coupée en deux). */
   swatch?: string | [string, string];
@@ -31,10 +32,16 @@ const SWATCH_BY_LABEL: Record<string, [string, string]> = {
   'Jaune + Vert': ['#E6C24A', '#468C2F'],
 };
 
+// Première photo d'un format de la fiche, quand il en a une
+function photoDuFormat(product: Product, label: string): string | undefined {
+  const [premiere] = indicesGalerie(product, label);
+  return premiere === undefined ? undefined : product.images[premiere];
+}
+
 /**
  * Options à montrer sur la carte d'un produit, ou null si la carte n'en a pas.
  * - Tailles / coloris de la fiche avec photo (lampe 1 à 4 lumières, lustre vitrail 24 coloris…).
- * - Fiche sans photo par option (lustre à globes) : une pastille par format.
+ * - Fiche sans photo par défaut sur la carte (lustre à globes) : photo du format s'il en a une, sinon pastille.
  * - Coloris regroupés en une seule carte dans les listes (tables, luminaires à couleurs multiples).
  * Les Bubble gardent une carte par coloris : pas de liste.
  */
@@ -47,6 +54,7 @@ export function cardOptionsOf(product: Product): CardOption[] | null {
       key: `${product.id}-${i}`,
       label: s.label,
       price: s.price,
+      image: photoDuFormat(product, s.label),
       swatch: s.swatch ?? swatchColors(s.label) ?? undefined,
     }));
   }
