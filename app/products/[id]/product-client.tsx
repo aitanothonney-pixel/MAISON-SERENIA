@@ -1258,6 +1258,12 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
             {/* Image Gallery */}
             <div className="space-y-2.5">
 {/* Grande photo et grille des autres vues (mise en page V2, toutes les fiches) */}
+              {galerie.length === 0 && (
+                <div className={`${cadreGalerie} flex items-center justify-center bg-[#F6F2EB] px-6 text-center text-[11px] uppercase tracking-[0.2em] text-neutral-500`}>
+                  Photos à venir pour ce format
+                </div>
+              )}
+              {galerie.length > 0 && (
               <div className={`group relative ${cadreGalerie} overflow-hidden bg-[#F6F2EB]`} onDoubleClick={(e) => openLightbox(e.currentTarget)}>
                 <Image
                   src={imageAffichee(indexPrincipal)}
@@ -1276,6 +1282,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                   <Maximize2 className="h-4 w-4" strokeWidth={1.5} />
                 </button>
               </div>
+              )}
               {galerie.length > 1 && (
                 <div className={`grid gap-2.5 ${galerie.length > 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
                   {galerie.map((i) => i === indexPrincipal ? null : (

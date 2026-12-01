@@ -2,17 +2,12 @@
 import type { Product } from './products';
 import { GALERIE_PAR_COULEUR } from './vignettes';
 
-// Coloris d'un format, sans le modèle : « Smoke gray · 3 têtes » donne « Smoke gray ».
-// « Smoky gray » et « Smoke gray » désignent le même coloris.
-export function familleCouleur(label: string): string {
-  return label.split(' · ')[0].replace('Smoky', 'Smoke');
-}
-
 /**
  * Indices des photos à montrer pour un format.
- * - Fiche par coloris (GALERIE_PAR_COULEUR) : les photos de ce format.
- *   Sans photo pour ce format : celles du premier format de même coloris qui en a.
- *   Sans photo pour ce coloris : celles du premier format.
+ * - Fiche par coloris (GALERIE_PAR_COULEUR) : les photos de ce format, et celles-là seulement.
+ *   Un format sans photo renvoie une liste vide : la fiche affiche alors un emplacement « photos à venir »,
+ *   jamais la photo d'un autre modèle.
+ * - Sans format choisi : les photos du premier format.
  * - Autres fiches : toutes les photos.
  */
 export function indicesGalerie(produit: Product, coloris: string | undefined): number[] {
@@ -21,13 +16,7 @@ export function indicesGalerie(produit: Product, coloris: string | undefined): n
   if (!GALERIE_PAR_COULEUR.has(produit.id) || !couleurs) return indices;
 
   const photosDe = (label: string) => indices.filter((i) => couleurs[i] === label);
+  if (coloris) return photosDe(coloris);
   const premier = produit.sizes?.[0]?.label;
-  if (!coloris) return premier ? photosDe(premier) : indices;
-  if (photosDe(coloris).length > 0) return photosDe(coloris);
-
-  const famille = familleCouleur(coloris);
-  const meme = produit.sizes?.map((s) => s.label).find((l) => familleCouleur(l) === famille && photosDe(l).length > 0);
-  if (meme) return photosDe(meme);
-
   return premier ? photosDe(premier) : indices;
 }

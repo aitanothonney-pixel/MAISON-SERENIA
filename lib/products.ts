@@ -732,10 +732,13 @@ const exactPriceProducts: Product[] = [
     images: [
       '/catalog/lustre-globes-transparent-studio.webp',
       '/catalog/lustre-globes-transparent-ambiance.webp',
+      '/catalog/lustre-globes-transparent-schema.webp',
       '/catalog/lustre-globes-fume-studio.webp',
       '/catalog/lustre-globes-fume-ambiance.webp',
+      '/catalog/lustre-globes-fume-schema.webp',
       '/catalog/lustre-globes-ambre-studio.webp',
       '/catalog/lustre-globes-ambre-ambiance.webp',
+      '/catalog/lustre-globes-ambre-schema.webp',
       '/catalog/lustre-globes-ambre-3-tetes-studio.webp',
       '/catalog/lustre-globes-ambre-3-tetes-ambiance.webp',
       '/catalog/lustre-globes-ambre-3-tetes-infographie.webp',
@@ -744,9 +747,9 @@ const exactPriceProducts: Product[] = [
       '/catalog/lustre-globes-fume-3-tetes-infographie.webp',
     ],
     imageColor: [
-      'Transparent', 'Transparent',
-      'Smoky gray', 'Smoky gray',
-      'Amber', 'Amber',
+      'Transparent', 'Transparent', 'Transparent',
+      'Smoky gray', 'Smoky gray', 'Smoky gray',
+      'Amber', 'Amber', 'Amber',
       'Amber · 3 têtes', 'Amber · 3 têtes', 'Amber · 3 têtes',
       'Smoke gray · 3 têtes', 'Smoke gray · 3 têtes', 'Smoke gray · 3 têtes',
     ],
@@ -935,6 +938,7 @@ const exactPriceProducts: Product[] = [
     images: [
       '/catalog/lampe-suspendue-bois-led-1-lumiere.webp',
       '/catalog/lampe-suspendue-bois-led-1-lumiere-ambiance.webp',
+      '/catalog/lampe-suspendue-bois-led-1-lumiere-schema.webp',
       '/catalog/lampe-suspendue-bois-led-2-lumieres.webp',
       '/catalog/lampe-suspendue-bois-led-2-lumieres-ambiance.webp',
       '/catalog/lampe-suspendue-bois-led-3-lumieres.webp',
@@ -945,7 +949,7 @@ const exactPriceProducts: Product[] = [
       '/catalog/lampe-suspendue-bois-led-schema.webp',
     ],
     // Une option par photo : la fiche n'affiche que les photos de l'option choisie (1, 2, 3 ou 4 lumières)
-    imageColor: ['1 lumière', '1 lumière', '2 lumières', '2 lumières', '3 lumières', '3 lumières', '3 lumières', '4 lumières', '4 lumières', '4 lumières'],
+    imageColor: ['1 lumière', '1 lumière', '1 lumière', '2 lumières', '2 lumières', '3 lumières', '3 lumières', '3 lumières', '4 lumières', '4 lumières', '4 lumières'],
     dimensions: 'Abat-jour Ø 17 cm · câble ajustable 150 cm · barre 60 à 100 cm selon le format',
     material: 'Bois, pierre naturelle & métal · LED 7W (3000K)',
     details: ['Style minimaliste & moderne', 'Bois, pierre naturelle et métal', 'Lumière chaude 3000K, câble ajustable', 'Format 1 à 4 lumières au choix'],
