@@ -826,6 +826,18 @@ const exactPriceProducts: Product[] = [
       '/catalog/GQ5qwDyX.png',
       '/catalog/MxfQLSmK.png',
     ],
+    // Une photo par coloris (0, 6 à 28). 1 à 4 : photos d'ambiance, jamais montrées sur la fiche.
+    // 5 : schéma des dimensions, commun à tous les coloris (PHOTOS_COMMUNES dans lib/galerie.ts).
+    imageColor: [
+      'Brown 1',
+      '', '', '', '', '',
+      'Matte Orange 1', 'Matte Orange 2', 'Matte Orange 3', 'Matte Orange 4', 'Matte Orange 5',
+      'Pink 1', 'Pink 2', 'Pink 3', 'Pink 4', 'Pink 5',
+      'White 1', 'White 2', 'White 3', 'White 4', 'White 5',
+      'Brown 2', 'Brown 3', 'Brown 4', 'Brown 5',
+      'Matte Green 1', 'Matte Green 2',
+      'Green 1', 'Green 2',
+    ],
     dimensions: 'Ø 15 cm · H 17 cm · câble ajustable jusqu\'à 150 cm',
     material: 'Verre vitrail & métal · douille E27 (LED)',
     details: ['Style vintage vitrail', 'Abat-jour en verre coloré', 'Douille E27 (ampoule au choix)', 'Nombreux coloris au choix'],

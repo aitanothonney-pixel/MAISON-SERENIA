@@ -166,7 +166,7 @@ export const VIGNETTES: Record<number, (string | null)[]> = {
 };
 
 // Fiches dont la galerie ne montre que les photos de l'option affichée (coloris ou nombre de lumières)
-export const GALERIE_PAR_COULEUR: ReadonlySet<number> = new Set([129, 130, 134]);
+export const GALERIE_PAR_COULEUR: ReadonlySet<number> = new Set([129, 130, 131, 134]);
 
 // Fiches dont les photos sont au format 3:2 (1536 × 1024) : le cadre suit ce format et la photo le remplit
 export const FICHES_3_2: ReadonlySet<number> = new Set([134]);

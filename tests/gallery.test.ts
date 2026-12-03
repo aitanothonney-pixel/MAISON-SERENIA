@@ -77,3 +77,35 @@ describe('lustre à globes 134 — chaque format affiche ses propres photos', ()
     }
   });
 });
+
+describe('lustre vitrail 131 — chaque coloris affiche sa photo, sans les photos d\'ambiance', () => {
+  const p = byId(131);
+
+  it('une étiquette par photo', () => {
+    expect(p.imageColor?.length).toBe(p.images.length);
+  });
+
+  it('chaque coloris affiche sa propre photo, puis le schéma commun', () => {
+    for (const s of p.sizes ?? []) {
+      expect(indicesGalerie(p, s.label), s.label).toEqual([p.images.indexOf(s.image!), 5]);
+    }
+  });
+
+  it('les photos d\'ambiance (2 à 5) ne sont montrées dans aucun coloris', () => {
+    for (const s of p.sizes ?? []) {
+      expect(indicesGalerie(p, s.label).some((i) => [1, 2, 3, 4].includes(i)), s.label).toBe(false);
+    }
+  });
+
+  it('le premier coloris est affiché par défaut, avec le schéma', () => {
+    expect(indicesGalerie(p, undefined)).toEqual([0, 5]);
+  });
+
+  it('chaque coloris est proposé à la vente', () => {
+    expect(formatsDisponibles(p)).toHaveLength(p.sizes?.length ?? 0);
+  });
+
+  it('un coloris sans photo n\'affiche pas le schéma seul', () => {
+    expect(indicesGalerie(p, 'Rouge')).toEqual([]);
+  });
+});
