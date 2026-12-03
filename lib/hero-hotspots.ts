@@ -14,7 +14,6 @@ export interface HeroHotspot {
 export const BUBBLE_HERO_HOTSPOTS: HeroHotspot[] = [
   { productId: 10, x: 44, y: 76 }, // canapé Bubble blanc
   { productId: 2, x: 91, y: 76 }, // fauteuil Bubble blanc
-  { productId: 133, x: 71, y: 86 }, // table basse ronde : correspondance approchée
   { productId: 60, x: 80, y: 66 }, // buffet à lames : correspondance approchée
 ];
 
