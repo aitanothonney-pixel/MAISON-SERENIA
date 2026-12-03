@@ -1,13 +1,12 @@
 import type { Metadata } from 'next'
 import { Playfair_Display, DM_Sans, Italiana, Cinzel, Jost } from 'next/font/google'
-import { cookies } from 'next/headers'
 import './globals.css'
 import { AnnouncementBar } from '@/components/ui/announcement-bar'
 import { WelcomePopup } from '@/components/ui/welcome-popup'
 import { MotionProvider } from '@/components/ui/motion-provider'
 import { CookieConsent } from '@/components/ui/cookie-consent'
 import { SiteFooter } from '@/components/ui/site-footer'
-import { CurrencyProvider, type Currency } from '@/lib/currency'
+import { CurrencyProvider } from '@/lib/currency'
 import { productInter, productInterTight } from '@/lib/product-fonts'
 
 const playfair = Playfair_Display({
@@ -64,9 +63,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const cookieStore = await cookies();
-  const currency: Currency = cookieStore.get('mss-currency')?.value === 'CHF' ? 'CHF' : 'EUR';
+// Pas de lecture des cookies ici : sinon chaque page serait recalculée à chaque visite.
+// La devise est lue dans le navigateur (voir CurrencyProvider, lib/currency.tsx).
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${playfair.variable} ${productInter.variable} ${productInterTight.variable} ${dmSans.variable} ${italiana.variable} ${cinzel.variable} ${jost.variable}`}>
       <body>
@@ -107,7 +106,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }}
         />
         <MotionProvider>
-        <CurrencyProvider value={currency}>
+        <CurrencyProvider>
           <AnnouncementBar>
             {children}
             <SiteFooter />

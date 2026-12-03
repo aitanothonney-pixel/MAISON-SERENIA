@@ -12,6 +12,11 @@ const BASE = 'https://maison-serenia.com';
 // Les métadonnées sociales et les données structurées exigent une URL absolue.
 const toAbsolute = (src: string) => (src.startsWith('http') ? src : `${BASE}${src}`);
 
+// Fiches pré-générées au build (une par produit) : pas de calcul serveur à chaque visite
+export function generateStaticParams() {
+  return products.map((p) => ({ id: String(p.id) }));
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const product = products.find(p => p.id === Number(id));

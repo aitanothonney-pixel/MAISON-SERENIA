@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 // Devise: prix stockés en CHF (base, ce sont les prix que tu saisis).
 // Un visiteur suisse voit le montant tel quel en CHF ; ailleurs, il est converti en EUR.
@@ -9,7 +9,15 @@ export type Currency = 'EUR' | 'CHF';
 // Taux fixe CHF -> EUR (à ajuster de temps en temps). 1 CHF ≈ 1.05 €.
 export const CHF_TO_EUR = 1.05;
 
-export const CurrencyContext = createContext<Currency>('EUR');
+// Devise affichée au tout premier rendu, identique pour tous les visiteurs : les pages sont
+// pré-générées (moins de calcul serveur). Le navigateur la remplace aussitôt par la devise du
+// visiteur, lue dans le cookie « mss-currency » posé par proxy.ts.
+export const DEVISE_AVANT_LECTURE: Currency = 'CHF';
+
+// Visiteur sans cookie (cookies refusés, par exemple) : EUR, comme avant.
+const DEVISE_SANS_COOKIE: Currency = 'EUR';
+
+export const CurrencyContext = createContext<Currency>(DEVISE_AVANT_LECTURE);
 
 export function useCurrency(): Currency {
   return useContext(CurrencyContext);
@@ -35,8 +43,17 @@ export function formatPrice(amountChf: number, cur: Currency): string {
   return cur === 'CHF' ? `${num} CHF` : `${num} €`;
 }
 
-export function CurrencyProvider({ value, children }: { value: Currency; children: React.ReactNode }) {
-  return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
+// Lit la devise du visiteur dans le navigateur, après le rendu : la mise en page ne lit plus les cookies.
+export function CurrencyProvider({ children }: { children: React.ReactNode }) {
+  const [devise, setDevise] = useState<Currency>(DEVISE_AVANT_LECTURE);
+  useEffect(() => {
+    const cookie = document.cookie.split('; ').find((c) => c.startsWith('mss-currency='));
+    const valeur = cookie?.split('=')[1];
+    // Lecture du cookie du navigateur après le rendu — motif légitime.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDevise(valeur === 'CHF' || valeur === 'EUR' ? valeur : DEVISE_SANS_COOKIE);
+  }, []);
+  return <CurrencyContext.Provider value={devise}>{children}</CurrencyContext.Provider>;
 }
 
 // Composant d'affichage d'un prix (montant en EUR) — utilisable dans les pages serveur.

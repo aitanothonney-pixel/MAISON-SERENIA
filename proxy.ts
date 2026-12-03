@@ -26,6 +26,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // On applique à toutes les pages (hors assets statiques et images optimisées).
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  // Pages uniquement : les fichiers statiques (photos du catalogue, PDF, flux, robots…) et l'API
+  // n'ont pas besoin du cookie. Chaque appel du proxy compte dans le temps de calcul facturé.
+  matcher: ['/((?!api/|_next/|catalog/|docs/|favicon.ico|robots.txt|sitemap.xml|feed.xml).*)'],
 };

@@ -868,13 +868,15 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
   // Refs de défilement déclarées avant tout return anticipé (règles des hooks)
   const relatedScrollRef = useRef<HTMLDivElement>(null);
   const recentScrollRef = useRef<HTMLDivElement>(null);
-  // Fourchette de livraison estimée, calculée une seule fois (évite un appel
-  // impur — Date.now — pendant le rendu).
-  const [deliveryRange] = useState(() => {
+  // Fourchette de livraison estimée : calculée dans le navigateur après le rendu (la page est pré-générée)
+  const [deliveryRange, setDeliveryRange] = useState<{ from: string; to: string } | null>(null);
+  useEffect(() => {
     const fmt = (days: number) =>
       new Date(Date.now() + days * 864e5).toLocaleDateString('fr-CH', { day: 'numeric', month: 'long' });
-    return { from: fmt(7), to: fmt(28) };
-  });
+    // Lecture de la date du navigateur après le rendu — motif légitime.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDeliveryRange({ from: fmt(7), to: fmt(28) });
+  }, []);
 
   // Taille par défaut = la plus petite (première) si le produit propose des tailles
   useEffect(() => {
@@ -1651,6 +1653,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
               {soldOut ? (
                 <p className="mb-8 text-[13px] text-[#4d4842]">Ce canapé est actuellement en rupture de stock : il ne peut pas être commandé pour le moment.</p>
               ) : (
+              deliveryRange && (
               <p className="mb-8 flex items-start gap-2 text-[13px] text-[#4d4842]">
                 <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[#7F6A52]" />
                 <span>
@@ -1659,6 +1662,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                   <strong className="whitespace-nowrap font-semibold text-black">{deliveryRange.to}</strong>
                 </span>
               </p>
+              )
               )}
 
               {/* Réassurance — panneau sous les boutons d'achat */}

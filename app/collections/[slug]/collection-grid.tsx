@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { nice99, type Product } from '@/lib/products';
 import { formatPrice, useCurrency } from '@/lib/currency';
@@ -59,10 +58,15 @@ export function CollectionGrid({ items }: { items: Product[] }) {
     return [Math.floor(Math.min(...prices)), Math.ceil(Math.max(...prices))];
   }, [items]);
 
-  // Gamme initiale : depuis l'URL (?g=Luminaires) si valide, sinon la première gamme de la collection
-  const searchParams = useSearchParams();
-  const initialG = searchParams.get('g');
-  const [active, setActive] = useState<string>(initialG && ranges.includes(initialG) ? initialG : (ranges[0] ?? ''));
+  // Gamme initiale : la première de la collection. Si l'adresse contient ?g=Luminaires, cette gamme
+  // est appliquée après le rendu, pour que la page reste pré-générée.
+  const [active, setActive] = useState<string>(ranges[0] ?? '');
+  useEffect(() => {
+    const g = new URLSearchParams(window.location.search).get('g');
+    // Lecture de l'adresse après le rendu — motif légitime.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (g && ranges.includes(g)) setActive(g);
+  }, [ranges]);
   const PAGE_SIZE = 12;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
