@@ -11,7 +11,7 @@ fichier statique (photos du catalogue, PDF, flux).
 | Fichier | Changement |
 |---|---|
 | `app/layout.tsx` | La mise en page ne lit plus les cookies : la plupart des pages sont pré-générées (19 pages de contenu, 78 fiches produits, collections et ensembles). |
-| `lib/currency.tsx` | La devise est lue dans le navigateur, après le chargement (cookie `mss-currency`). Le premier rendu affiche le CHF (`DEVISE_AVANT_LECTURE`). |
+| `lib/currency.tsx` | La devise est lue dans le navigateur, après le chargement (cookie `mss-currency`). Le premier rendu affiche l'euro (`DEVISE_AVANT_LECTURE`). |
 | `proxy.ts` | Le proxy ne s'exécute plus sur `api/`, `catalog/`, `docs/`, `robots.txt`, `sitemap.xml`, `feed.xml`. |
 | `app/products/[id]/page.tsx` | Une fiche pré-générée par produit (`generateStaticParams`). |
 | `app/collections/[slug]/collection-grid.tsx` | Le filtre `?g=` est lu après le rendu, pour rester pré-généré. |
@@ -19,9 +19,9 @@ fichier statique (photos du catalogue, PDF, flux).
 
 ## Compromis à connaître
 
-- **Devise au premier affichage** : tout le monde voit d'abord le CHF, puis le navigateur passe
-  en EUR pour les visiteurs hors Suisse. Le changement dure une fraction de seconde. Pour
-  passer le premier affichage en EUR, modifier `DEVISE_AVANT_LECTURE` dans `lib/currency.tsx`.
+- **Devise au premier affichage** : tout le monde voit d'abord l'euro, puis le navigateur passe
+  en CHF pour les visiteurs suisses. Le changement dure une fraction de seconde. Pour
+  commencer en CHF, modifier `DEVISE_AVANT_LECTURE` dans `lib/currency.tsx`.
 - **Visiteur sans cookie** (cookies refusés) : EUR, comme avant.
 - Le proxy s'exécute toujours sur chaque page visitée (il pose le cookie).
 

@@ -12,7 +12,7 @@ export const CHF_TO_EUR = 1.05;
 // Devise affichée au tout premier rendu, identique pour tous les visiteurs : les pages sont
 // pré-générées (moins de calcul serveur). Le navigateur la remplace aussitôt par la devise du
 // visiteur, lue dans le cookie « mss-currency » posé par proxy.ts.
-export const DEVISE_AVANT_LECTURE: Currency = 'CHF';
+export const DEVISE_AVANT_LECTURE: Currency = 'EUR';
 
 // Visiteur sans cookie (cookies refusés, par exemple) : EUR, comme avant.
 const DEVISE_SANS_COOKIE: Currency = 'EUR';
