@@ -124,8 +124,6 @@ function CheckoutDrawer({
   const cur = useCurrency();
   const [step, setStep] = useState<CheckoutStep>('cart');
   const [delivery, setDelivery] = useState({ prenom: '', nom: '', email: '', adresse: '', ville: '', code: '' });
-  const [payment, setPayment] = useState({ carte: '', expiry: '', cvv: '', titulaire: '' });
-  const [payMethod, setPayMethod] = useState<'card' | 'paypal' | 'twint' | 'applepay'>('card');
   const [payLoading, setPayLoading] = useState(false);
   const [welcomeActive, setWelcomeActive] = useState(false);
   const [promoInput, setPromoInput] = useState('');
@@ -291,14 +289,6 @@ function CheckoutDrawer({
   };
 
   const deliveryValid = delivery.prenom && delivery.nom && delivery.email && delivery.adresse && delivery.ville && delivery.code;
-  const paymentValid = payMethod !== 'card' || (payment.carte.replace(/\s/g, '').length === 16 && payment.expiry.length === 5 && payment.cvv.length === 3 && payment.titulaire);
-
-  const formatCard = (val: string) =>
-    val.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
-  const formatExpiry = (val: string) => {
-    const d = val.replace(/\D/g, '').slice(0, 4);
-    return d.length >= 3 ? d.slice(0, 2) + '/' + d.slice(2) : d;
-  };
 
   return (
     <AnimatePresence>
@@ -500,127 +490,10 @@ function CheckoutDrawer({
                       <span>Paiement sécurisé par Stripe</span>
                     </div>
 
-                    {/* Method tabs */}
-                    <div className="grid grid-cols-4 gap-2">
-                      {([
-                        { key: 'card', label: 'Carte', icon: <CreditCard className="w-4 h-4" /> },
-                        { key: 'paypal', label: 'PayPal', icon: <span className="text-[#003087] font-bold text-xs">PP</span> },
-                        { key: 'twint', label: 'Twint', icon: <span className="font-bold text-xs text-black">TW</span> },
-                        { key: 'applepay', label: 'Apple Pay', icon: <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.42c1.29.07 2.18.74 2.93.8 1.12-.22 2.19-.91 3.39-.84 1.44.07 2.53.61 3.24 1.57-2.96 1.77-2.26 5.69.44 6.82-.52 1.42-1.22 2.83-2 3.51zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg> },
-                      ] as const).map((m) => (
-                        <motion.button
-                          key={m.key}
-                          onClick={() => setPayMethod(m.key)}
-                          whileTap={{ scale: 0.97 }}
-                          className={`flex flex-col items-center justify-center gap-1 py-3 rounded-xl border-2 text-xs font-semibold transition-all duration-200 ${
-                            payMethod === m.key ? 'border-black bg-black text-white' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-400'
-                          }`}
-                        >
-                          <span className={payMethod === m.key ? 'text-white' : ''}>{m.icon}</span>
-                          {m.label}
-                        </motion.button>
-                      ))}
-                    </div>
-
-                    <AnimatePresence mode="wait">
-                      {/* Card fields */}
-                      {payMethod === 'card' && (
-                        <motion.div key="card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }} className="space-y-4">
-                          <div>
-                            <label className="text-[10px] tracking-widest uppercase text-neutral-500 mb-1 block">Titulaire de la carte</label>
-                            <input value={payment.titulaire} onChange={(e) => setPayment({ ...payment, titulaire: e.target.value })}
-                              className="w-full border border-neutral-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-black transition-colors" placeholder="Jean Dupont" />
-                          </div>
-                          <div>
-                            <label className="text-[10px] tracking-widest uppercase text-neutral-500 mb-1 block">Numéro de carte</label>
-                            <input value={payment.carte} onChange={(e) => setPayment({ ...payment, carte: formatCard(e.target.value) })}
-                              className="w-full border border-neutral-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-black transition-colors font-mono tracking-wider"
-                              placeholder="1234 5678 9012 3456" maxLength={19} />
-                          </div>
-                          <div className="grid grid-cols-2 gap-3">
-                            <div>
-                              <label className="text-[10px] tracking-widest uppercase text-neutral-500 mb-1 block">Expiration</label>
-                              <input value={payment.expiry} onChange={(e) => setPayment({ ...payment, expiry: formatExpiry(e.target.value) })}
-                                className="w-full border border-neutral-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-black transition-colors font-mono"
-                                placeholder="MM/AA" maxLength={5} />
-                            </div>
-                            <div>
-                              <label className="text-[10px] tracking-widest uppercase text-neutral-500 mb-1 block">CVV</label>
-                              <input value={payment.cvv} onChange={(e) => setPayment({ ...payment, cvv: e.target.value.replace(/\D/g, '').slice(0, 3) })}
-                                className="w-full border border-neutral-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-black transition-colors font-mono"
-                                placeholder="123" maxLength={3} type="password" />
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-
-                      {/* PayPal */}
-                      {payMethod === 'paypal' && (
-                        <motion.div key="paypal" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}
-                          className="bg-[#FFC439]/10 border border-[#FFC439]/40 rounded-2xl p-5 text-center space-y-3">
-                          <div className="flex justify-center">
-                            <div className="bg-[#003087] text-white font-bold text-lg px-4 py-2 rounded-xl tracking-tight">
-                              Pay<span className="text-[#009cde]">Pal</span>
-                            </div>
-                          </div>
-                          <p className="text-sm text-neutral-600">Vous serez redirigé vers PayPal pour finaliser votre paiement en toute sécurité.</p>
-                          <p className="text-xs text-neutral-500">Compte PayPal ou carte bancaire acceptés</p>
-                        </motion.div>
-                      )}
-
-                      {/* Apple Pay */}
-                      {payMethod === 'applepay' && (
-                        <motion.div key="applepay" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}
-                          className="bg-black/5 border border-black/10 rounded-2xl p-5 text-center space-y-3">
-                          <div className="flex justify-center items-center gap-2">
-                            <svg viewBox="0 0 24 24" className="w-7 h-7" fill="black"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.42c1.29.07 2.18.74 2.93.8 1.12-.22 2.19-.91 3.39-.84 1.44.07 2.53.61 3.24 1.57-2.96 1.77-2.26 5.69.44 6.82-.52 1.42-1.22 2.83-2 3.51zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-                            <span className="font-bold text-lg tracking-tight">Apple Pay</span>
-                          </div>
-                          <p className="text-sm text-neutral-600">Confirmez le paiement avec Face ID ou Touch ID sur votre appareil Apple.</p>
-                          <p className="text-xs text-neutral-500">Disponible sur iPhone, iPad et Mac</p>
-                        </motion.div>
-                      )}
-
-                      {/* Twint */}
-                      {payMethod === 'twint' && (
-                        <motion.div key="twint" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}
-                          className="bg-black/5 border border-black/10 rounded-2xl p-5 text-center space-y-3">
-                          <div className="flex justify-center">
-                            <div className="bg-black text-white font-black text-xl px-5 py-2 rounded-xl tracking-widest">
-                              TWINT
-                            </div>
-                          </div>
-                          <p className="text-sm text-neutral-600">Scannez le QR code avec votre app TWINT pour confirmer le paiement.</p>
-                          <div className="mx-auto w-24 h-24 bg-white border border-neutral-200 rounded-xl flex items-center justify-center">
-                            <svg viewBox="0 0 80 80" className="w-16 h-16" fill="none">
-                              <rect x="4" y="4" width="24" height="24" rx="2" fill="black"/>
-                              <rect x="8" y="8" width="16" height="16" rx="1" fill="white"/>
-                              <rect x="11" y="11" width="10" height="10" fill="black"/>
-                              <rect x="52" y="4" width="24" height="24" rx="2" fill="black"/>
-                              <rect x="56" y="8" width="16" height="16" rx="1" fill="white"/>
-                              <rect x="59" y="11" width="10" height="10" fill="black"/>
-                              <rect x="4" y="52" width="24" height="24" rx="2" fill="black"/>
-                              <rect x="8" y="56" width="16" height="16" rx="1" fill="white"/>
-                              <rect x="11" y="59" width="10" height="10" fill="black"/>
-                              <rect x="36" y="4" width="8" height="8" fill="black"/>
-                              <rect x="36" y="16" width="8" height="8" fill="black"/>
-                              <rect x="4" y="36" width="8" height="8" fill="black"/>
-                              <rect x="16" y="36" width="8" height="8" fill="black"/>
-                              <rect x="36" y="36" width="8" height="8" fill="black"/>
-                              <rect x="48" y="36" width="8" height="8" fill="black"/>
-                              <rect x="60" y="36" width="8" height="8" fill="black"/>
-                              <rect x="36" y="48" width="8" height="8" fill="black"/>
-                              <rect x="48" y="52" width="8" height="8" fill="black"/>
-                              <rect x="60" y="52" width="8" height="8" fill="black"/>
-                              <rect x="36" y="60" width="8" height="8" fill="black"/>
-                              <rect x="60" y="68" width="8" height="8" fill="black"/>
-                              <rect x="72" y="60" width="4" height="4" fill="black"/>
-                            </svg>
-                          </div>
-                          <p className="text-xs text-neutral-500">Valable 5 minutes</p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    {/* Paiement : le moyen de paiement se choisit sur la page sécurisée Stripe */}
+                    <p className="text-sm text-neutral-600 leading-relaxed">
+                      Vous serez redirigé vers la page de paiement sécurisée Stripe, où vous réglez votre commande.
+                    </p>
 
                     {PromoField()}
 
@@ -763,7 +636,7 @@ function CheckoutDrawer({
                 {step === 'payment' && (
                   <button
                     onClick={handlePay}
-                    disabled={!paymentValid || payLoading}
+                    disabled={payLoading}
                     className="w-full py-4 rounded-xl bg-black text-white text-sm font-semibold tracking-widest uppercase hover:bg-neutral-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {payLoading ? (
@@ -778,7 +651,7 @@ function CheckoutDrawer({
                     ) : (
                       <>
                         <Lock className="w-4 h-4" />
-                        {payMethod === 'paypal' ? 'Continuer vers PayPal' : payMethod === 'twint' ? 'Confirmer avec TWINT' : payMethod === 'applepay' ? 'Payer avec Apple Pay' : `Payer ${formatPrice(finalTotal, cur)}`}
+                        {`Payer ${formatPrice(finalTotal, cur)}`}
                       </>
                     )}
                   </button>
@@ -841,7 +714,7 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
   const [added, setAdded] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const { isWished, toggle: toggleWish } = useWishlist();
-  const { addItem: addToCart, count: cartCount } = useCart();
+  const { addItem: addToCart, count: cartCount, items: lignesPanier } = useCart();
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -1457,9 +1330,17 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
                 <div className="flex gap-3 items-center text-neutral-500 text-xs mt-2">
                   <button
                     onClick={() => {
-                      navigator.clipboard.writeText(window.location.href);
-                      setLinkCopied(true);
-                      setTimeout(() => setLinkCopied(false), 2000);
+                      // « Lien copié ! » seulement si la copie a réussi ; sinon le lien reste affiché à copier
+                      const lien = window.location.href;
+                      const confirmer = () => {
+                        setLinkCopied(true);
+                        setTimeout(() => setLinkCopied(false), 2000);
+                      };
+                      if (navigator.clipboard?.writeText) {
+                        navigator.clipboard.writeText(lien).then(confirmer).catch(() => window.prompt('Copiez ce lien :', lien));
+                      } else {
+                        window.prompt('Copiez ce lien :', lien);
+                      }
                     }}
                     className="flex items-center gap-1 hover:text-black transition-colors"
                     title="Copier le lien"
@@ -1629,7 +1510,13 @@ export default function ProductClient({ params }: { params: Promise<{ id: string
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <motion.button
-                    onClick={soldOut ? undefined : () => setCheckoutOpen(true)}
+                    onClick={soldOut ? undefined : () => {
+                      // « Acheter » passe aussi par le panier : le produit y est ajouté une seule fois, puis le paiement s'ouvre
+                      const taille = product.sizes ? selectedSize : undefined;
+                      const dejaLa = lignesPanier.some((x) => x.id === product.id && x.size === taille);
+                      if (!dejaLa) addToCart(product.id, taille);
+                      setCheckoutOpen(true);
+                    }}
                     disabled={soldOut}
                     whileTap={soldOut ? undefined : { scale: 0.99 }}
                     className={`flex h-[54px] items-center justify-center gap-2 border border-[#34322F] bg-white text-[14px] font-semibold text-[#34322F] transition-colors duration-300 ${soldOut ? 'cursor-not-allowed opacity-40' : 'hover:bg-[#34322F] hover:text-white'}`}
