@@ -29,6 +29,7 @@ describe('formats proposés à la vente', () => {
       'Smoke gray · 3 têtes',
       'Transparent · 3 têtes',
       'Amber · Barre 3 (Long)',
+      'Smoke gray · Barre 3 (Long)',
     ]);
   });
 
@@ -69,6 +70,8 @@ describe('lustre à globes 134 — chaque format affiche ses propres photos', ()
     expect(indicesGalerie(p, 'Transparent · 3 têtes')).toEqual([15, 16, 17]);
     // Amber · Barre 3 (Long) : studio, ambiance et infographie « Amber – Long (3 heads) »
     expect(indicesGalerie(p, 'Amber · Barre 3 (Long)')).toEqual([18, 19, 20]);
+    // Smoke gray · Barre 3 (Long) : studio, ambiance et infographie « Smoke gray – long »
+    expect(indicesGalerie(p, 'Smoke gray · Barre 3 (Long)')).toEqual([21, 22, 23]);
   });
 
   it('un format sans photo n\'affiche la photo d\'aucun autre modèle', () => {
