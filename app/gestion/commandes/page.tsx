@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Package, Mail, Phone, MapPin, RefreshCw, Save } from 'lucide-react';
 import AdminGate from '@/components/ui/admin-gate';
 
@@ -52,6 +52,8 @@ function OrdersPanel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [savingId, setSavingId] = useState<string | null>(null);
+  // Modification non enregistrée : la mise à jour automatique ne doit pas l'écraser
+  const modifie = useRef(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -72,7 +74,17 @@ function OrdersPanel() {
   // Chargement initial différé (évite un setState synchrone dans l'effet).
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
 
+  // Mise à jour automatique toutes les 30 secondes, sauf pendant une saisie ou une modification non enregistrée
+  useEffect(() => {
+    const minuterie = setInterval(() => {
+      const enSaisie = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName ?? '');
+      if (!modifie.current && !enSaisie) void load();
+    }, 30_000);
+    return () => clearInterval(minuterie);
+  }, [load]);
+
   const patch = async (id: string, fields: Partial<Pick<Order, 'fulfillment_status' | 'carrier' | 'tracking_number'>>) => {
+    modifie.current = true;
     setOrders((prev) => prev?.map((o) => (o.id === id ? { ...o, ...fields } : o)) ?? prev);
   };
 
@@ -91,6 +103,8 @@ function OrdersPanel() {
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
         alert('Échec de l\'enregistrement : ' + (d?.message || res.status));
+      } else {
+        modifie.current = false;
       }
     } catch {
       alert('Erreur de connexion.');
