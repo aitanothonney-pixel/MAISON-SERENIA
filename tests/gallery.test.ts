@@ -30,6 +30,7 @@ describe('formats proposés à la vente', () => {
       'Transparent · 3 têtes',
       'Amber · Barre 3 (Long)',
       'Smoke gray · Barre 3 (Long)',
+      'Transparent · Barre 3 (Long)',
     ]);
   });
 
@@ -72,10 +73,12 @@ describe('lustre à globes 134 — chaque format affiche ses propres photos', ()
     expect(indicesGalerie(p, 'Amber · Barre 3 (Long)')).toEqual([18, 19, 20]);
     // Smoke gray · Barre 3 (Long) : studio, ambiance et infographie « Smoke gray – long »
     expect(indicesGalerie(p, 'Smoke gray · Barre 3 (Long)')).toEqual([21, 22, 23]);
+    // Transparent · Barre 3 (Long) : studio, ambiance et infographie « Transparent – Long »
+    expect(indicesGalerie(p, 'Transparent · Barre 3 (Long)')).toEqual([24, 25, 26]);
   });
 
   it('un format sans photo n\'affiche la photo d\'aucun autre modèle', () => {
-    for (const label of ['Amber · 5 têtes', 'Smoke gray · 5 têtes', 'Transparent · Barre 3 (Long)', 'Combinaison']) {
+    for (const label of ['Amber · 5 têtes', 'Smoke gray · 5 têtes', 'Combinaison']) {
       expect(indicesGalerie(p, label), label).toEqual([]);
     }
   });

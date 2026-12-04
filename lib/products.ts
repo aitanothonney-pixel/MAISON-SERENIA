@@ -755,6 +755,9 @@ const exactPriceProducts: Product[] = [
       '/catalog/lustre-globes-fume-barre-3-studio.webp',
       '/catalog/lustre-globes-fume-barre-3-ambiance.webp',
       '/catalog/lustre-globes-fume-barre-3-infographie.webp',
+      '/catalog/lustre-globes-transparent-barre-3-studio.webp',
+      '/catalog/lustre-globes-transparent-barre-3-ambiance.webp',
+      '/catalog/lustre-globes-transparent-barre-3-infographie.webp',
     ],
     imageColor: [
       'Transparent', 'Transparent', 'Transparent',
@@ -765,6 +768,7 @@ const exactPriceProducts: Product[] = [
       'Transparent · 3 têtes', 'Transparent · 3 têtes', 'Transparent · 3 têtes',
       'Amber · Barre 3 (Long)', 'Amber · Barre 3 (Long)', 'Amber · Barre 3 (Long)',
       'Smoke gray · Barre 3 (Long)', 'Smoke gray · Barre 3 (Long)', 'Smoke gray · Barre 3 (Long)',
+      'Transparent · Barre 3 (Long)', 'Transparent · Barre 3 (Long)', 'Transparent · Barre 3 (Long)',
     ],
     dimensions: 'Câble ajustable jusqu\'à 150 cm · dimensions selon le format',
     material: 'Métal doré & verre soufflé · douille E27 (LED)',
