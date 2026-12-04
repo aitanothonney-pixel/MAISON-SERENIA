@@ -8,6 +8,7 @@ import { ShoppingBag, X, Minus, Plus, Trash2, Lock, Check, Truck, CreditCard, Pa
 import { products, nice99 } from '@/lib/products';
 import { useCart } from '@/lib/useCart';
 import { trackBeginCheckout, trackViewCart, identifiantsGaPourCommande } from '@/lib/analytics';
+import { identifiantVisiteurPourCommande } from '@/lib/analytics-collecte';
 import { formatPrice, useCurrency } from '@/lib/currency';
 import { WELCOME_CODE } from '@/components/ui/welcome-popup';
 import { brevoTrackCart, brevoTrackOrder } from '@/lib/brevoTracking';
@@ -242,7 +243,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: items.map((i) => ({ id: i.id, qty: i.qty, size: i.size })), promo: welcomeActive, ga: identifiantsGaPourCommande() }),
+        body: JSON.stringify({ items: items.map((i) => ({ id: i.id, qty: i.qty, size: i.size })), promo: welcomeActive, ga: identifiantsGaPourCommande(), visiteur: identifiantVisiteurPourCommande() }),
       });
       const data = await res.json();
       // Rupture de stock sur un article géré : message clair, aucun paiement lancé.

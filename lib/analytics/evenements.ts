@@ -67,7 +67,6 @@ export function cheminValide(brut: unknown): string | null {
   return brut;
 }
 
-// eslint-disable-next-line no-control-regex
 const RE_CONTROLE = /[\u0000-\u001F\u007F]/g;
 
 function texte(brut: unknown, max: number): string | null {

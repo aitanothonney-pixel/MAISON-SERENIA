@@ -2,6 +2,7 @@ import { products, nice99 } from '@/lib/products';
 import { reserveStock, releaseReservation } from '@/lib/inventory';
 import { isSoldOut } from '@/lib/soldout';
 import { identifiantsGaValides } from '@/lib/ga-mp';
+import { identifiantVisiteurValide } from '@/lib/analytics/evenements';
 
 // Runtime Node.js, jamais mis en cache
 export const runtime = 'nodejs';
@@ -73,7 +74,7 @@ export async function POST(req: Request) {
   const { key, error: keyError } = validateKey(process.env.STRIPE_SECRET_KEY);
   if (!key) return Response.json({ error: 'config', message: keyError }, { status: 500 });
 
-  let body: { items?: { id: number; qty: number; size?: string }[]; promo?: boolean; ga?: unknown };
+  let body: { items?: { id: number; qty: number; size?: string }[]; promo?: boolean; ga?: unknown; visiteur?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -218,6 +219,11 @@ export async function POST(req: Request) {
       // Limite Stripe : 500 caractères par valeur de metadata
       if (articlesGa.length <= 480) params['metadata[ga_items]'] = articlesGa;
     }
+
+    // Suivi interne (tableau de bord) : identifiant anonyme du visiteur, seulement s'il a accepté le suivi.
+    // Métadonnée uniquement : le paiement lui-même est inchangé.
+    const visiteur = identifiantVisiteurValide(body.visiteur);
+    if (visiteur) params['metadata[ms_visiteur]'] = visiteur;
 
     // Pas d'identifiant de session dans l'URL de retour : elle ne sert plus à rien ici
     params['success_url'] = `${origin}/commande/succes`;

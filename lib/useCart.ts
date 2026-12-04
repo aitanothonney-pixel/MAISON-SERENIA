@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { trackAddToCart, trackRemoveFromCart } from './analytics';
+import { trackAddToCart, trackRemoveFromCart, suivreContenuPanier } from './analytics';
 import { isSoldOut } from './soldout';
 
 const KEY = 'ms_cart';
@@ -28,6 +28,12 @@ function readStorage(): CartItem[] {
 function persist(next: CartItem[]) {
   localStorage.setItem(KEY, JSON.stringify(next));
   window.dispatchEvent(new CustomEvent(EVENT));
+  // Suivi interne (tableau de bord) : contenu du panier à chaque changement, si le suivi est accepté
+  try {
+    suivreContenuPanier(next);
+  } catch {
+    /* le suivi ne doit jamais gêner le panier */
+  }
 }
 
 export function useCart() {

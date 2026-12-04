@@ -2,9 +2,9 @@
 
 import { useEffect, useState, type ReactNode, type FormEvent } from 'react';
 import Link from 'next/link';
-import { Lock, Package, Boxes, LogOut } from 'lucide-react';
+import { Lock, Package, Boxes, LogOut, ChartColumn } from 'lucide-react';
 
-export default function AdminGate({ active, children }: { active: 'commandes' | 'stock'; children: ReactNode }) {
+export default function AdminGate({ active, children }: { active: 'commandes' | 'stock' | 'statistiques'; children: ReactNode }) {
   const [status, setStatus] = useState<'loading' | 'in' | 'out'>('loading');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -89,7 +89,7 @@ export default function AdminGate({ active, children }: { active: 'commandes' | 
     );
   }
 
-  const tab = (href: string, label: string, Icon: typeof Package, key: 'commandes' | 'stock') => (
+  const tab = (href: string, label: string, Icon: typeof Package, key: 'commandes' | 'stock' | 'statistiques') => (
     <Link
       href={href}
       className={`flex items-center gap-1.5 px-3 py-2 text-[12px] font-semibold uppercase tracking-wider rounded ${
@@ -107,6 +107,7 @@ export default function AdminGate({ active, children }: { active: 'commandes' | 
           <div className="flex items-center gap-1">
             {tab('/gestion/commandes', 'Commandes', Package, 'commandes')}
             {tab('/gestion/stock', 'Stock', Boxes, 'stock')}
+            {tab('/gestion/statistiques', 'Statistiques', ChartColumn, 'statistiques')}
           </div>
           <button onClick={logout} className="flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-neutral-500 hover:text-black transition-colors">
             <LogOut className="w-3.5 h-3.5" /> Déconnexion

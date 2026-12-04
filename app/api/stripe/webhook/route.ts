@@ -1,6 +1,8 @@
 import Stripe from 'stripe';
 import { sbInsert, sbUpsertIgnore, sbUpdate, sbRpc, sbSelect, isSupabaseConfigured } from '@/lib/supabaseAdmin';
 import { mesurerAchatGa4, type SessionPayee } from '@/lib/ga-mp';
+import { enregistrerAchatAnalytique } from '@/lib/analytics/achat';
+import type { SessionAchat } from '@/lib/analytics/evenements';
 
 // Le webhook lit le corps BRUT (vérification de signature) : runtime Node, jamais caché.
 export const runtime = 'nodejs';
@@ -79,6 +81,13 @@ export async function POST(req: Request) {
   } catch (e) {
     console.error('[webhook] échec de traitement', event.type, e instanceof Error ? e.message : String(e));
     return Response.json({ error: 'processing', type: event.type }, { status: 500 });
+  }
+
+  // 3 bis) Suivi interne (tableau de bord) : achat confirmé, enregistré une seule fois. Non bloquant.
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
+    await enregistrerAchatAnalytique(event.data.object as unknown as SessionAchat).catch((e) =>
+      console.error('[analytics] achat non enregistré', e instanceof Error ? e.message : String(e)),
+    );
   }
 
   // 4) Journal d'idempotence (traçabilité ; non bloquant).

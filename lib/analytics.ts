@@ -13,6 +13,14 @@
 
 import { products, nice99 } from './products';
 import { formatsDisponibles } from './galerie';
+import type { LigneCart } from './analytics/evenements';
+import {
+  enregistrerArticle,
+  enregistrerDebutPaiement,
+  enregistrerPageVue,
+  enregistrerPanier,
+  oublierVisiteur,
+} from './analytics-collecte';
 
 declare global {
   interface Window {
@@ -54,8 +62,15 @@ export function appliquerConsentementAnalytique(accepte: boolean): void {
     if (MESURE_ID) {
       (window as unknown as Record<string, boolean>)[`ga-disable-${MESURE_ID}`] = !accepte;
     }
-    if (accepte) initialiserGa();
-    else effacerCookiesGa();
+    if (accepte) {
+      initialiserGa();
+      // Première page vue dès l'acceptation (les doublons immédiats sont ignorés)
+      const chemin = window.location?.pathname || '/';
+      if (!chemin.startsWith('/gestion')) enregistrerPageVue(chemin);
+    } else {
+      effacerCookiesGa();
+      oublierVisiteur(); // suivi interne : identifiant et événements en attente effacés
+    }
   } catch {
     /* ignore */
   }
@@ -178,11 +193,24 @@ export function trackViewItem(id: number): void {
   gaEvent('view_item', { currency: 'CHF', value: a.price, items: [a] });
 }
 
+// Détail d'un article pour le suivi interne (tableau de bord)
+function detailArticle(a: NonNullable<ReturnType<typeof articleGa>>) {
+  return {
+    product_id: Number(a.item_id),
+    product_name: a.item_name,
+    category: a.item_category,
+    variant: a.item_variant ?? null,
+    unit_price: a.price,
+    quantity: a.quantity,
+  };
+}
+
 // Ajout au panier.
 export function trackAddToCart(id: number, taille?: string, qty = 1): void {
   const a = articleGa(id, qty, taille);
   if (!a) return;
   gaEvent('add_to_cart', { currency: 'CHF', value: arrondi(a.price * qty), items: [a] });
+  enregistrerArticle('add_to_cart', detailArticle(a));
 }
 
 // Retrait du panier (ligne supprimée ou quantité diminuée).
@@ -190,6 +218,15 @@ export function trackRemoveFromCart(id: number, taille: string | undefined, qty:
   const a = articleGa(id, qty, taille);
   if (!a) return;
   gaEvent('remove_from_cart', { currency: 'CHF', value: arrondi(a.price * qty), items: [a] });
+  enregistrerArticle('remove_from_cart', detailArticle(a));
+}
+
+// Lignes du panier au format du suivi interne : identifiant, nom, variante, quantité, prix unitaire
+export function lignesPanierSuivies(lignes: LigneGa[]): LigneCart[] {
+  return lignes.flatMap((l) => {
+    const a = articleGa(l.id, l.qty, l.size);
+    return a ? [{ p: Number(a.item_id), n: a.item_name, v: a.item_variant ?? null, q: l.qty, u: a.price }] : [];
+  });
 }
 
 // Tiroir panier ouvert. Valeur = total affiché (remises et livraison comprises).
@@ -201,5 +238,13 @@ export function trackViewCart(lignes: LigneGa[], total: number): void {
 // Début du paiement. Valeur = total affiché (remises et livraison comprises).
 export function trackBeginCheckout(lignes: LigneGa[], total: number): void {
   const items = lignesGa(lignes);
-  if (items.length) gaEvent('begin_checkout', { currency: 'CHF', value: arrondi(total), items });
+  if (items.length) {
+    gaEvent('begin_checkout', { currency: 'CHF', value: arrondi(total), items });
+    enregistrerDebutPaiement(lignesPanierSuivies(lignes), total);
+  }
+}
+
+// Mise à jour du contenu du panier (appelée à chaque changement, voir lib/useCart.ts)
+export function suivreContenuPanier(lignes: LigneGa[]): void {
+  enregistrerPanier(lignesPanierSuivies(lignes));
 }

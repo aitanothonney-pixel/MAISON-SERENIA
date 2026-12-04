@@ -12,6 +12,7 @@ import { categoryToSlug } from '@/lib/collections';
 import { useWishlist } from '@/lib/useWishlist';
 import { useCart } from '@/lib/useCart';
 import { trackViewItem, trackBeginCheckout, identifiantsGaPourCommande } from '@/lib/analytics';
+import { identifiantVisiteurPourCommande } from '@/lib/analytics-collecte';
 import { Logo } from '@/components/ui/logo';
 import { CartDrawer } from '@/components/ui/cart-drawer';
 import { formatPrice, useCurrency } from '@/lib/currency';
@@ -266,7 +267,7 @@ function CheckoutDrawer({
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: [{ id: product.id, qty: 1, size }], promo: welcomeActive, ga: identifiantsGaPourCommande() }),
+        body: JSON.stringify({ items: [{ id: product.id, qty: 1, size }], promo: welcomeActive, ga: identifiantsGaPourCommande(), visiteur: identifiantVisiteurPourCommande() }),
       });
       const data = await res.json();
       if (data?.url) {

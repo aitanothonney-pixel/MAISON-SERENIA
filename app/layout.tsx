@@ -5,6 +5,7 @@ import { AnnouncementBar } from '@/components/ui/announcement-bar'
 import { WelcomePopup } from '@/components/ui/welcome-popup'
 import { MotionProvider } from '@/components/ui/motion-provider'
 import { CookieConsent } from '@/components/ui/cookie-consent'
+import { SuiviPages } from '@/components/ui/analytics-pages'
 import { SiteFooter } from '@/components/ui/site-footer'
 import { CurrencyProvider } from '@/lib/currency'
 import { productInter, productInterTight } from '@/lib/product-fonts'
@@ -113,6 +114,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </AnnouncementBar>
           <WelcomePopup />
           <CookieConsent />
+          <SuiviPages />
         </CurrencyProvider>
         </MotionProvider>
       </body>
