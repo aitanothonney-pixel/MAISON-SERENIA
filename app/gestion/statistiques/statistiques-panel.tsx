@@ -64,6 +64,7 @@ export function StatistiquesPanel() {
   const [mesure, setMesure] = useState<Mesure>('visiteurs');
   const [actualisations, setActualisations] = useState(0);
   const [etat, setEtat] = useState<Etat>({ bilan: null, erreur: null, chargement: true });
+  const [miseAJour, setMiseAJour] = useState<string | null>(null);
 
   // Chargement des données : seulement dans des rappels asynchrones (pas de setState synchrone)
   useEffect(() => {
@@ -81,6 +82,7 @@ export function StatistiquesPanel() {
         if (!vivant) return;
         if (res.ok) {
           setEtat({ bilan: data as unknown as Bilan, erreur: null, chargement: false });
+          setMiseAJour(new Date().toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/Zurich' }));
         } else {
           const message =
             typeof data.message === 'string'
@@ -98,6 +100,12 @@ export function StatistiquesPanel() {
       vivant = false;
     };
   }, [granularite, periode, pageAjouts, pageAbandons, actualisations]);
+
+  // Mise à jour automatique toutes les 30 secondes, sans effacer l'écran
+  useEffect(() => {
+    const minuterie = setInterval(() => setActualisations((n) => n + 1), 30_000);
+    return () => clearInterval(minuterie);
+  }, []);
 
   const enChargement = () => setEtat((e) => ({ ...e, chargement: true }));
 
@@ -143,6 +151,9 @@ export function StatistiquesPanel() {
             <p className="text-sm text-neutral-500">
               Du {libelleJour(bilan.periode.du)} au {libelleJour(bilan.periode.au)} · heure de Suisse
             </p>
+          )}
+          {miseAJour && (
+            <p className="text-xs text-neutral-400">Mis à jour à {miseAJour} · actualisation automatique toutes les 30 s</p>
           )}
         </div>
         <button onClick={actualiser} className={`${bouton(false)} flex items-center gap-1.5`} disabled={chargement}>

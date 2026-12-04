@@ -28,7 +28,7 @@ export interface AdminOrder {
 async function readStripeOrders(): Promise<AdminOrder[]> {
   const key = process.env.STRIPE_SECRET_KEY?.trim();
   if (!key) return [];
-  const res = await fetch(`${STRIPE_API}/checkout/sessions?limit=50&expand[]=data.line_items`, {
+  const res = await fetch(`${STRIPE_API}/checkout/sessions?limit=100&expand[]=data.line_items`, {
     headers: { Authorization: `Bearer ${key}` },
     cache: 'no-store',
   });
@@ -74,9 +74,10 @@ export async function GET() {
     if (isSupabaseConfigured()) {
       const rows = await sbSelect(
         'orders',
-        'select=id,order_ref,created_at,amount_total_cents,currency,email,phone,customer_name,shipping_address,payment_status,fulfillment_status,carrier,tracking_number,order_items(product_name,option_label,quantity,unit_price_cents)&order=created_at.desc&limit=100',
+        'select=id,stripe_session_id,order_ref,created_at,amount_total_cents,currency,email,phone,customer_name,shipping_address,payment_status,fulfillment_status,carrier,tracking_number,order_items(product_name,option_label,quantity,unit_price_cents)&order=created_at.desc&limit=100',
       );
-      const orders: AdminOrder[] = rows.map((o) => ({
+      const sessionsEnBase = new Set(rows.map((o) => String(o.stripe_session_id ?? '')));
+      const enBase: AdminOrder[] = rows.map((o) => ({
         id: String(o.id),
         order_ref: String(o.order_ref),
         created_at: String(o.created_at),
@@ -98,7 +99,15 @@ export async function GET() {
         })),
         editable: true,
       }));
-      return Response.json({ source: 'db', orders });
+      // Commandes Stripe pas encore présentes dans la base : affichées en lecture seule
+      let depuisStripe: AdminOrder[] = [];
+      try {
+        depuisStripe = (await readStripeOrders()).filter((c) => !sessionsEnBase.has(c.id));
+      } catch {
+        /* Stripe indisponible : la base seule est affichée */
+      }
+      const commandes = [...enBase, ...depuisStripe].sort((a, b) => b.created_at.localeCompare(a.created_at));
+      return Response.json({ source: 'db', orders: commandes });
     }
 
     const orders = await readStripeOrders();
