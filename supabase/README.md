@@ -16,6 +16,7 @@ lancées manuellement, après validation (voir Phase 8).
 | `0002_stock_functions.sql` | Fonctions atomiques réservation → vente + anti-survente |
 | `0003_seed_catalog.sql` | **Généré** : amorçage catalogue (86 produits · 343 variantes) |
 | `0004_admin_functions.sql` | Ajustement de stock admin (`set_variant_stock`) + journal |
+| `0005_analytics.sql` | Suivi e-commerce : événements anonymisés, agrégats du tableau de bord, purge (voir ci-dessous) |
 
 > Les migrations s'appliquent dans l'ordre du numéro. `0003` ne dépend que du
 > schéma `0001` ; `0002` ajoute les fonctions de stock. Aucune ne crée de stock.
@@ -165,3 +166,22 @@ plus jamais dans l'URL. Routes : `GET/PATCH /api/admin/orders[/:id]`,
 # Option B — Supabase CLI :
 supabase db push      # applique les migrations versionnées du dossier
 ```
+
+### Suivi analytique (Phase 9, `0005_analytics.sql`)
+
+Table `analytics_events` : événements de parcours d'achat, **sans donnée personnelle**
+(ni nom, ni e-mail, ni adresse, ni téléphone, ni adresse IP). Le visiteur est identifié par un
+identifiant aléatoire, créé seulement si le bandeau cookies a été accepté.
+
+- **Écriture** : uniquement côté serveur (`/api/analytics/collect` et webhook Stripe), avec la
+  clé `service_role`. Achats dédoublonnés par `dedupe_key` (`purchase:<session Stripe>`).
+- **Lecture** : fonctions `analytics_series`, `analytics_products`, `analytics_adds`,
+  `analytics_abandoned_list`, `analytics_conversion`, réservées à `service_role`.
+  Les jours, semaines et mois sont calculés dans le fuseau **Europe/Zurich**.
+- **Paniers abandonnés** : dernier état du panier non vide, inactif depuis 60 minutes, sans achat
+  ultérieur. Un panier vidé ou acheté n'est jamais compté.
+- **Conservation** : `analytics_purge(400)` supprime les événements reçus il y a plus de 400 jours.
+  À planifier (par exemple avec `pg_cron`, une fois par semaine) :
+  `select cron.schedule('purge-analytics', '0 3 * * 0', $$select analytics_purge(400)$$);`
+- **Tests** : `tests/analytics-sql.test.ts` exécute cette migration sur PostgreSQL en mémoire
+  (PGlite) et vérifie les contraintes, la sécurité, le fuseau, les agrégats et la purge.
