@@ -33,13 +33,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const packPages = ['blanc', 'bleu', 'rouge'].map((slug) => ({
-    url: `${BASE}/packs/${slug}`,
-    lastModified: now,
-    changeFrequency: 'monthly' as const,
-    priority: 0.6,
-  }));
-
   const productPages = products.map((p) => ({
     url: `${BASE}/products/${p.id}`,
     lastModified: now,
@@ -47,5 +40,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...collectionPages, ...packPages, ...productPages];
+  return [...staticPages, ...collectionPages, ...productPages];
 }

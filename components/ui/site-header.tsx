@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, X, ArrowLeft, ArrowRight, Clock, Heart, ShoppingBag, ChevronRight, ChevronDown, Gift, Sparkles, Award, TrendingUp, Home as HomeIcon, Truck, Shield, CreditCard, User } from 'lucide-react';
+import { Search, X, ArrowLeft, ArrowRight, Clock, Heart, ShoppingBag, ChevronRight, ChevronDown, Sparkles, Award, TrendingUp, Home as HomeIcon, Truck, Shield, CreditCard, User } from 'lucide-react';
 import { Logo } from '@/components/ui/logo';
 import { ConnexionPanel } from '@/components/ui/connexion-panel';
 import { formatPrice, useCurrency } from '@/lib/currency';
@@ -17,7 +17,7 @@ import { useCart } from '@/lib/useCart';
 
 // ─── Side Menu Drawer ─────────────────────────────────────────────────────────
 
-function SideMenuDrawer({ open, onClose, onSectionNav }: { open: boolean; onClose: () => void; onSectionNav: (section: string, filter?: string) => void }) {
+function SideMenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const cur = useCurrency();
   useEffect(() => {
     if (!open) return;
@@ -29,11 +29,6 @@ function SideMenuDrawer({ open, onClose, onSectionNav }: { open: boolean; onClos
       document.body.style.overflow = '';
     };
   }, [open, onClose]);
-
-  const goToSection = (section: string, filter?: string) => {
-    onClose();
-    onSectionNav(section, filter);
-  };
 
   const [menuQ, setMenuQ] = useState('');
   const menuMatches = (() => {
@@ -268,29 +263,6 @@ function SideMenuDrawer({ open, onClose, onSectionNav }: { open: boolean; onClos
                 </div>
               </div>
 
-              {/* OFFRE EXCLUSIVE — promo card */}
-              <div className="px-6 py-5 border-b border-neutral-100">
-                <button
-                  onClick={() => goToSection('section-packs')}
-                  className="relative block w-full text-left p-5 overflow-hidden text-white transition-transform hover:scale-[1.01]"
-                  style={{ background: 'linear-gradient(135deg, #2a2521 0%, #17130f 100%)' }}
-                >
-                  <span className="absolute -right-6 -top-6 w-24 h-24 rounded-full" style={{ background: 'radial-gradient(circle, rgba(201,169,110,0.35), transparent 70%)' }} />
-                  <div className="relative flex items-start gap-3">
-                    <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ background: 'linear-gradient(135deg, #A68A6D, #7F6A52)' }}>
-                      <Gift className="w-4 h-4 text-white" />
-                    </span>
-                    <div>
-                      <p className="text-[10px] tracking-[0.3em] uppercase text-[#D8C9B5] mb-1">Offre exclusive</p>
-                      <h3 className="text-xl font-bold leading-tight" style={{ fontFamily: 'var(--font-pdp-inter-tight, system-ui, sans-serif)' }}>
-                        Packs &amp; Ensembles
-                      </h3>
-                      <p className="text-sm text-white/70 mt-1.5 leading-relaxed">Jusqu&apos;à {formatPrice(200, cur)} d&apos;économies sur nos ensembles</p>
-                    </div>
-                  </div>
-                </button>
-              </div>
-
               {/* AIDE & SERVICES */}
               <div className="px-6 py-6 border-b border-neutral-100">
                 <p className="text-[10px] tracking-[0.35em] uppercase text-neutral-500 mb-4">Aide &amp; Services</p>
@@ -343,7 +315,7 @@ function SideMenuDrawer({ open, onClose, onSectionNav }: { open: boolean; onClos
 
 // ─── Navbar ───────────────────────────────────────────────────────────────────
 
-export function SiteHeader({ onWishlistOpen, onCartOpen, onSectionNav }: { onWishlistOpen: () => void; onCartOpen: () => void; onSectionNav: (section: string, filter?: string) => void }) {
+export function SiteHeader({ onWishlistOpen, onCartOpen }: { onWishlistOpen: () => void; onCartOpen: () => void; onSectionNav: (section: string, filter?: string) => void }) {
   const cur = useCurrency();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQ, setSearchQ] = useState('');
@@ -792,7 +764,7 @@ export function SiteHeader({ onWishlistOpen, onCartOpen, onSectionNav }: { onWis
       )}
     </AnimatePresence>
 
-    <SideMenuDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onSectionNav={onSectionNav} />
+    <SideMenuDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </>
   );
 }

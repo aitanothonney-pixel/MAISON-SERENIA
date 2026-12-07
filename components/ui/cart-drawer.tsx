@@ -20,15 +20,6 @@ type PayMethod = 'card' | 'paypal' | 'twint' | 'applepay';
 
 const GOLD_GRADIENT = 'linear-gradient(135deg, #7F6A52 0%, #5E4E3C 100%)';
 
-// Ensembles canapé + fauteuil — prix fixe, avec tableau 50×70 offert (au choix)
-const BUNDLES = [
-  { canape: 10, fauteuil: 2 },  // blanc
-  { canape: 13, fauteuil: 6 },  // bleu
-  { canape: 22, fauteuil: 8 },  // rouge
-];
-const BUNDLE_PRICE = 2778;
-const GIFT_TABLEAU_PRICE = 67; // tableau 50×70 offert avec un ensemble
-
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const { items, addItem, removeItem, updateQty, clearCart } = useCart();
@@ -135,25 +126,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
   const originalSubtotal = cartProducts.reduce((sum, x) => sum + x.orig * x.qty, 0);
   const bubbleSavings = Math.round((originalSubtotal - subtotal) * 100) / 100;
 
-  // Remise ensemble : chaque paire canapé+fauteuil est facturée au prix bundle,
-  // et un tableau 50×70 par paire est offert.
-  const qtyOf = (id: number) => cartProducts.find((x) => x.id === id)?.qty ?? 0;
-  const priceOf = (id: number) => cartProducts.find((x) => x.id === id)?.price ?? 0;
-  const packsPerBundle = BUNDLES.map((b) => Math.min(qtyOf(b.canape), qtyOf(b.fauteuil)));
-  const totalPacks = packsPerBundle.reduce((sum, packs) => sum + packs, 0);
-  const pairDiscount = BUNDLES.reduce((sum, b, i) => {
-    const packs = packsPerBundle[i];
-    if (packs === 0) return sum;
-    const pairPrice = priceOf(b.canape) + priceOf(b.fauteuil);
-    return sum + packs * Math.max(0, pairPrice - BUNDLE_PRICE);
-  }, 0);
-  const giftQty = cartProducts
-    .filter((x) => x.product.name.includes('Tableau') && x.size === '50×70 cm')
-    .reduce((s, x) => s + x.qty, 0);
-  const giftDiscount = Math.min(totalPacks, giftQty) * GIFT_TABLEAU_PRICE;
-  const packDiscount = pairDiscount + giftDiscount;
-
-  const afterPack = subtotal - packDiscount;
+  const afterPack = subtotal;
   // Remise de bienvenue -10% (inscription newsletter)
   const welcomeDiscount = welcomeActive && afterPack > 0 ? Math.round(afterPack * 0.10 * 100) / 100 : 0;
   const merchandise = afterPack - welcomeDiscount;
@@ -793,12 +766,6 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                           <span>−{formatPrice(bubbleSavings, cur)}</span>
                         </div>
                       )}
-                      {packDiscount > 0 && (
-                        <div className="flex justify-between text-sm text-[#7F6A52] font-semibold">
-                          <span>Remise Pack</span>
-                          <span>−{formatPrice(packDiscount, cur)}</span>
-                        </div>
-                      )}
                       {welcomeDiscount > 0 && (
                         <div className="flex justify-between text-sm text-[#7F6A52] font-semibold">
                           <span>Remise −10 %</span>
@@ -936,12 +903,6 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     <div className="flex items-center justify-between bg-neutral-50 border border-[#A68A6D]/40 px-3 py-2.5 -mx-1">
                       <span className="text-[11px] tracking-[0.2em] uppercase font-bold text-[#7F6A52]">Promotion −30%</span>
                       <span className="text-lg font-bold text-[#7F6A52] price-luxe">−{formatPrice(bubbleSavings, cur)}</span>
-                    </div>
-                  )}
-                  {packDiscount > 0 && (
-                    <div className="flex items-center justify-between bg-neutral-50 border border-[#A68A6D]/40 px-3 py-2.5 -mx-1">
-                      <span className="text-[11px] tracking-[0.2em] uppercase font-bold text-[#7F6A52]">Remise Pack</span>
-                      <span className="text-lg font-bold text-[#7F6A52] price-luxe">−{formatPrice(packDiscount, cur)}</span>
                     </div>
                   )}
                   {welcomeDiscount > 0 && (
