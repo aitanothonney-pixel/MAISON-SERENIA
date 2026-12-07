@@ -10,6 +10,7 @@
 // ============================================================================
 
 import { products } from '../products';
+import { versChf } from '../devise';
 
 export const EVENEMENTS_NAVIGATEUR = [
   'page_view',
@@ -216,11 +217,12 @@ export interface SessionAchat {
   id: string;
   payment_status?: string | null;
   amount_total?: number | null;
+  currency?: string | null;
   metadata?: Record<string, string> | null;
 }
 
 // `ga_items` (métadonnées écrites par le paiement) : articles avec prix facturé en centimes.
-export function panierDepuisGa(json: string | null | undefined): LigneCart[] | null {
+export function panierDepuisGa(json: string | null | undefined, devise?: string | null): LigneCart[] | null {
   if (!json) return null;
   let donnees: unknown;
   try {
@@ -240,7 +242,7 @@ export function panierDepuisGa(json: string | null | undefined): LigneCart[] | n
       n: produit?.name ?? `Produit ${i}`,
       v: typeof v === 'string' && v !== '' ? v.slice(0, 120) : null,
       q: Math.max(1, Math.floor(q)),
-      u: centimes(p / 100),
+      u: centimes(versChf(p / 100, devise)),
     });
   }
   return lignes.length > 0 ? lignes : null;
@@ -264,8 +266,8 @@ export function ligneAchat(session: SessionAchat, maintenantMs: number): LigneEv
     variant: null,
     unit_price_chf: null,
     quantity: null,
-    value_chf: centimes(montant / 100),
-    cart: panierDepuisGa(session.metadata?.ga_items),
+    value_chf: centimes(versChf(montant / 100, session.currency)),
+    cart: panierDepuisGa(session.metadata?.ga_items, session.currency),
     order_ref: session.id,
     dedupe_key: `purchase:${session.id}`,
   };

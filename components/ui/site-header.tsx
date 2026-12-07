@@ -430,7 +430,7 @@ export function SiteHeader({ onWishlistOpen, onCartOpen, onSectionNav }: { onWis
             <span className="flex items-center gap-2"><Shield className="w-4 h-4 text-[#8A6A35]" strokeWidth={1.5} /> Qualité vérifiée</span>
             <span className="flex items-center gap-2"><CreditCard className="w-4 h-4 text-[#8A6A35]" strokeWidth={1.5} /> Paiement facile</span>
           </div>
-          <span className="md:hidden flex items-center gap-2"><Truck className="w-4 h-4 text-[#8A6A35]" strokeWidth={1.5} /> Livraison offerte dès 40 CHF</span>
+          <span className="md:hidden flex items-center gap-2"><Truck className="w-4 h-4 text-[#8A6A35]" strokeWidth={1.5} /> Livraison offerte dès {formatPrice(40, cur)}</span>
           <div className="relative">
             <button
               onClick={() => setLangOpen((o) => !o)}

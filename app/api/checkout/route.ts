@@ -3,6 +3,7 @@ import { reserveStock, releaseReservation } from '@/lib/inventory';
 import { isSoldOut } from '@/lib/soldout';
 import { identifiantsGaValides } from '@/lib/ga-mp';
 import { identifiantVisiteurValide } from '@/lib/analytics/evenements';
+import { devisePour, centimesDevise } from '@/lib/devise';
 
 // Runtime Node.js, jamais mis en cache
 export const runtime = 'nodejs';
@@ -24,7 +25,6 @@ const GIFT_TABLEAU_PRICE = 67; // tableau 50×70 offert avec un ensemble
 
 const FREE_SHIPPING_THRESHOLD = 40;
 const SHIPPING_FEE = 4.9;
-const chf = (amount: number) => Math.round(amount * 100);
 
 // Appel direct à l'API Stripe via fetch (pas de SDK) — le plus robuste en serverless.
 async function stripeRequest(path: string, key: string, params?: Record<string, string>) {
@@ -171,6 +171,9 @@ export async function POST(req: Request) {
     // On répartit les remises (pack + membre) proportionnellement dans les prix
     const factor = subtotal > 0 ? merchandise / subtotal : 1;
 
+    // Devise de paiement : euros hors Suisse, CHF en Suisse (même règle que l'affichage).
+    const devise = devisePour(req.headers.get('cookie'));
+
     // Origine de la requête : sert aux URLs de retour ET à rendre les images
     // produit absolues (les images du catalogue sont servies en local /catalog/…,
     // or Stripe exige des URLs absolues).
@@ -188,8 +191,8 @@ export async function POST(req: Request) {
 
     cart.forEach((x, i) => {
       params[`line_items[${i}][quantity]`] = String(x.qty);
-      params[`line_items[${i}][price_data][currency]`] = 'chf';
-      params[`line_items[${i}][price_data][unit_amount]`] = String(chf(x.unit * factor));
+      params[`line_items[${i}][price_data][currency]`] = devise.toLowerCase();
+      params[`line_items[${i}][price_data][unit_amount]`] = String(centimesDevise(x.unit * factor, devise));
       params[`line_items[${i}][price_data][product_data][name]`] = x.label;
       const img = x.product.images[0];
       if (img) params[`line_items[${i}][price_data][product_data][images][0]`] = absImg(img);
@@ -199,8 +202,8 @@ export async function POST(req: Request) {
     if (shipping > 0) {
       const i = cart.length;
       params[`line_items[${i}][quantity]`] = '1';
-      params[`line_items[${i}][price_data][currency]`] = 'chf';
-      params[`line_items[${i}][price_data][unit_amount]`] = String(chf(shipping));
+      params[`line_items[${i}][price_data][currency]`] = devise.toLowerCase();
+      params[`line_items[${i}][price_data][unit_amount]`] = String(centimesDevise(shipping, devise));
       params[`line_items[${i}][price_data][product_data][name]`] = 'Frais de livraison';
     }
 
@@ -214,7 +217,7 @@ export async function POST(req: Request) {
       params['metadata[ga_client_id]'] = ga.client_id;
       if (ga.session_id) params['metadata[ga_session_id]'] = ga.session_id;
       const articlesGa = JSON.stringify(
-        cart.map((x) => ({ i: x.product.id, v: x.size ?? '', q: x.qty, p: chf(x.unit * factor) })),
+        cart.map((x) => ({ i: x.product.id, v: x.size ?? '', q: x.qty, p: centimesDevise(x.unit * factor, devise) })),
       );
       // Limite Stripe : 500 caractères par valeur de metadata
       if (articlesGa.length <= 480) params['metadata[ga_items]'] = articlesGa;

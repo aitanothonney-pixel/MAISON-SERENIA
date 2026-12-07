@@ -1,13 +1,14 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
+import { CHF_TO_EUR } from './devise';
 
 // Devise: prix stockés en CHF (base, ce sont les prix que tu saisis).
 // Un visiteur suisse voit le montant tel quel en CHF ; ailleurs, il est converti en EUR.
 export type Currency = 'EUR' | 'CHF';
 
-// Taux fixe CHF -> EUR (à ajuster de temps en temps). 1 CHF ≈ 1.05 €.
-export const CHF_TO_EUR = 1.05;
+// Taux fixe CHF -> EUR : défini dans lib/devise.ts (une seule source, aussi utilisée par le paiement).
+export { CHF_TO_EUR };
 
 // Devise affichée au tout premier rendu, identique pour tous les visiteurs : les pages sont
 // pré-générées (moins de calcul serveur). Le navigateur la remplace aussitôt par la devise du
