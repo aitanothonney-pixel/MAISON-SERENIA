@@ -107,6 +107,7 @@ export const variantGroups: Record<string, ProductVariant[]> = {
   'canape-angle-douillet': [
     { productId: 150, color: 'Beige', colorHex: '#D8C7AE' },
     { productId: 151, color: 'Noir', colorHex: '#1A1A1A' },
+    { productId: 152, color: 'Vert', colorHex: '#4E5D2C' },
   ],
 };
 
@@ -1963,7 +1964,7 @@ const exactPriceProducts: Product[] = [
       '/catalog/canape-angle-douillet-beige-8.webp',
       '/catalog/canape-angle-douillet-beige-9.webp',
     ],
-    dimensions: 'À compléter (H × L × P, en cm)',
+    dimensions: 'L 274 × P 82 × H 83 cm',
     material: 'Tissu texturé beige ; pieds noirs',
     details: [
       'Canapé d\'angle avec méridienne (chaise longue)',
@@ -1988,7 +1989,7 @@ const exactPriceProducts: Product[] = [
       '/catalog/canape-angle-douillet-noir-7.webp',
       '/catalog/canape-angle-douillet-noir-8.webp',
     ],
-    dimensions: 'À compléter (H × L × P, en cm)',
+    dimensions: 'L 274 × P 82 × H 83 cm',
     material: 'Tissu texturé noir ; pieds noirs',
     details: [
       'Canapé d\'angle avec méridienne (chaise longue)',
@@ -1996,6 +1997,32 @@ const exactPriceProducts: Product[] = [
       'Coussins décoratifs et pouf présentés sur les visuels : non inclus',
       'Photos d\'illustration',
     ],
+  },
+  {
+    id: 152,
+    name: 'Canapé d\'angle Douillet vert',
+    category: 'Salon',
+    price: 810, // affiché 899,99 CHF après majoration et arrondi (applyUplift / nice99)
+    description: 'Canapé d\'angle vert olive au design épuré et aux assises généreuses. Sa méridienne et ses coussins moelleux en font un canapé confortable, pour se détendre seul ou à plusieurs. Son tissu texturé vert olive et ses pieds noirs apportent une touche naturelle à votre salon. Coussins décoratifs et pouf non inclus.',
+    images: [
+      '/catalog/canape-angle-douillet-vert-1.webp',
+      '/catalog/canape-angle-douillet-vert-2.webp',
+      '/catalog/canape-angle-douillet-vert-3.webp',
+      '/catalog/canape-angle-douillet-vert-4.webp',
+      '/catalog/canape-angle-douillet-vert-5.webp',
+      '/catalog/canape-angle-douillet-vert-6.webp',
+      '/catalog/canape-angle-douillet-vert-7.webp',
+      '/catalog/canape-angle-douillet-vert-8.webp',
+    ],
+    dimensions: 'L 274 × P 82 × H 83 cm',
+    material: 'Tissu texturé vert olive ; pieds noirs',
+    details: [
+      'Canapé d\'angle avec méridienne (chaise longue)',
+      'Assises profondes et rembourrées',
+      'Coussins décoratifs et pouf présentés sur les visuels : non inclus',
+      'Photos d\'illustration',
+    ],
+    imageFit: 'contain',
   },
 ];
 
