@@ -104,6 +104,10 @@ export const variantGroups: Record<string, ProductVariant[]> = {
     { productId: 148, color: 'Crème et marron', colorHex: '#e8dcc8' },
     { productId: 149, color: 'Orange', colorHex: '#d4622a' },
   ],
+  'canape-angle-douillet': [
+    { productId: 150, color: 'Beige', colorHex: '#D8C7AE' },
+    { productId: 151, color: 'Noir', colorHex: '#1A1A1A' },
+  ],
 };
 
 // Groupes qui gardent chaque couleur comme carte distincte dans les listes,
@@ -1939,6 +1943,58 @@ const exactPriceProducts: Product[] = [
       { label: 'Rouge', price: 69, image: '/catalog/hx20MPsj.png' },
       { label: 'Jaune', price: 69, image: '/catalog/vCdcP52g.png' },
       { label: 'Rose', price: 69, image: '/catalog/8DdBQpQS.png' },
+    ],
+  },
+  // ── Salon : canapé d'angle Douillet (beige et noir). En rupture tant qu'il n'y a pas de fournisseur. ──
+  {
+    id: 150,
+    name: 'Canapé d\'angle Douillet beige',
+    category: 'Salon',
+    price: 810, // affiché 899,99 CHF après majoration et arrondi (applyUplift / nice99)
+    description: 'Canapé d\'angle beige au design épuré et aux assises généreuses. Sa méridienne et ses coussins moelleux en font un canapé confortable, pour se détendre seul ou à plusieurs. Son tissu texturé beige et ses pieds noirs s\'accordent aussi bien à un salon chaleureux qu\'à un intérieur plus minimaliste. Coussins décoratifs et pouf non inclus.',
+    images: [
+      '/catalog/canape-angle-douillet-beige-2.webp',
+      '/catalog/canape-angle-douillet-beige-1.webp',
+      '/catalog/canape-angle-douillet-beige-3.webp',
+      '/catalog/canape-angle-douillet-beige-4.webp',
+      '/catalog/canape-angle-douillet-beige-5.webp',
+      '/catalog/canape-angle-douillet-beige-6.webp',
+      '/catalog/canape-angle-douillet-beige-7.webp',
+      '/catalog/canape-angle-douillet-beige-8.webp',
+      '/catalog/canape-angle-douillet-beige-9.webp',
+    ],
+    dimensions: 'À compléter (H × L × P, en cm)',
+    material: 'Tissu texturé beige ; pieds noirs',
+    details: [
+      'Canapé d\'angle avec méridienne (chaise longue)',
+      'Assises profondes et rembourrées',
+      'Coussins décoratifs et pouf présentés sur les visuels : non inclus',
+      'Photos d\'illustration',
+    ],
+  },
+  {
+    id: 151,
+    name: 'Canapé d\'angle Douillet noir',
+    category: 'Salon',
+    price: 810, // affiché 899,99 CHF après majoration et arrondi (applyUplift / nice99)
+    description: 'Canapé d\'angle noir au design épuré et aux assises généreuses. Sa méridienne et ses coussins moelleux en font un canapé confortable, pour se détendre seul ou à plusieurs. Son tissu texturé noir et ses pieds noirs apportent une touche contemporaine à votre salon. Coussins décoratifs et pouf non inclus.',
+    images: [
+      '/catalog/canape-angle-douillet-noir-1.webp',
+      '/catalog/canape-angle-douillet-noir-2.webp',
+      '/catalog/canape-angle-douillet-noir-3.webp',
+      '/catalog/canape-angle-douillet-noir-4.webp',
+      '/catalog/canape-angle-douillet-noir-5.webp',
+      '/catalog/canape-angle-douillet-noir-6.webp',
+      '/catalog/canape-angle-douillet-noir-7.webp',
+      '/catalog/canape-angle-douillet-noir-8.webp',
+    ],
+    dimensions: 'À compléter (H × L × P, en cm)',
+    material: 'Tissu texturé noir ; pieds noirs',
+    details: [
+      'Canapé d\'angle avec méridienne (chaise longue)',
+      'Assises profondes et rembourrées',
+      'Coussins décoratifs et pouf présentés sur les visuels : non inclus',
+      'Photos d\'illustration',
     ],
   },
 ];
