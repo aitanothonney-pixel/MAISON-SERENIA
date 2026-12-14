@@ -1954,8 +1954,8 @@ const exactPriceProducts: Product[] = [
     price: 810, // affiché 899,99 CHF après majoration et arrondi (applyUplift / nice99)
     description: 'Canapé d\'angle beige au design épuré et aux assises généreuses. Sa méridienne et ses coussins moelleux en font un canapé confortable, pour se détendre seul ou à plusieurs. Son tissu texturé beige et ses pieds noirs s\'accordent aussi bien à un salon chaleureux qu\'à un intérieur plus minimaliste. Coussins décoratifs et pouf non inclus.',
     images: [
-      '/catalog/canape-angle-douillet-beige-2.webp',
       '/catalog/canape-angle-douillet-beige-1.webp',
+      '/catalog/canape-angle-douillet-beige-2.webp',
       '/catalog/canape-angle-douillet-beige-3.webp',
       '/catalog/canape-angle-douillet-beige-4.webp',
       '/catalog/canape-angle-douillet-beige-5.webp',
